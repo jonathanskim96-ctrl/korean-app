@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f5f0; --card: #fff; --text: #1d2125; --soft: #525a63; --line: #c9c4b8;
+  --accent: #1f5f8b; --accent-text: #fff; --note: #e8f0f6;
+  font-family: system-ui, "Segoe UI", Roboto, "Malgun Gothic", "Noto Sans KR", sans-serif;
+  line-height: 1.5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171a; --card: #1e2328; --text: #eceae4; --soft: #b1b8bf; --line: #454c54;
+    --accent: #8cc4ea; --accent-text: #0d1b26; --note: #223342;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+#app { display: block; max-width: 480px; margin: 0 auto; padding: 16px; overflow-wrap: anywhere; }
+h1 { font-size: 1.4rem; margin: 0 0 12px; }
+h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+h1:focus, h2:focus { outline: none; }
+button, input, select { font: inherit; color: inherit; min-height: 48px; border-radius: 10px; }
+button { width: 100%; margin: 6px 0; padding: 8px 16px; background: var(--card); border: 1px solid var(--line); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+input, select { width: 100%; padding: 8px 12px; background: var(--card); border: 1px solid var(--soft); }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+.field { margin: 12px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 12px 0; }
+.card p { margin: 4px 0; }
+ul.card { padding-left: 36px; }
+.card ol { margin: 8px 0 0; padding-left: 24px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { font-weight: 600; }
+.ko { font-family: "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif; font-size: 1.5rem; word-break: keep-all; }
+/* Korean inside English, such as a list of days, breaks between words and not inside one. */
+[lang="ko"] { word-break: keep-all; }
+.cue { font-size: 1.2rem; }
+/* A word to tap and hear: underlined text with no box, unlike an answer tile. */
+button.word { display: inline-block; width: auto; max-width: 100%; margin: 0; padding: 0; vertical-align: middle;
+  background: none; border: 0; border-radius: 6px; text-decoration: underline dotted var(--accent); text-underline-offset: 6px;
+  user-select: text; }
+.soft { color: var(--soft); }
+.notice { background: var(--note); border-radius: 10px; padding: 12px; }
+/* What was just done, kept small so the next question still fits. */
+.notice.said { margin: 4px 0; padding: 4px 12px; scroll-margin: 4px; }
+.row, .tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.row > button { flex: 1 1 130px; width: auto; }
+.tiles > button { width: auto; min-width: 56px; max-width: 100%; margin: 0; }
+.built { min-height: 72px; padding: 11px; border: 1px dashed var(--soft); border-radius: 10px; margin: 8px 0; }
+.week { list-style: none; padding: 0; margin: 8px 0; }
+.week li { display: flex; flex-wrap: wrap; column-gap: 12px; justify-content: space-between; padding: 6px 12px;
+  border-bottom: 1px solid var(--line); }
+.week li > span { overflow-wrap: normal; }
+.week li[aria-current] { font-weight: 700; background: var(--note); }
+.choice { display: flex; gap: 12px; align-items: center; min-height: 48px; font-weight: 400; }
+.choice input { width: 24px; min-height: 24px; flex: none; }
+/* "This sounds off" sits close under its own line. */
+.line-choice { margin-bottom: 20px; }
+.line-choice .choice { margin-bottom: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.card h2:first-child { margin-top: 0; }
+.line { display: flex; gap: 8px; align-items: flex-start; }
+.line > div { flex: 1; min-width: 0; }
+.line + .line { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.card p + .line { margin-top: 16px; }
+.line > button.small { width: auto; flex: none; min-width: 64px; margin: 0; padding: 8px 12px; }
+button.right { background: var(--note); border: 2px solid var(--accent); opacity: 1; font-weight: 600; }
+button.wrong { border: 2px dashed var(--text); opacity: 1; }
+/* The Korean of a new item and "Show it again" share one space, so nothing moves when they swap. */
+.swap { display: grid; align-items: center; }
+.swap > * { grid-area: 1 / 1; }
+.swap > button { width: auto; justify-self: start; margin: 0; }
+.entry { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.entry:last-child { border-bottom: 0; }
+.entry > strong { white-space: nowrap; }
+.big { font-size: 2rem; font-weight: 700; }
+.lesson h1 { margin-bottom: 4px; }
+.lesson h1 + p { margin: 0 0 8px; }
+.lesson .intro { padding: 12px; margin: 8px 0; }

@@ -1,0 +1,2196 @@
+{
+  "exportedAt": "2027-01-05T12:06:00.000Z",
+  "schemaVersion": 1,
+  "stores": {
+    "items": [
+      {
+        "id": "fix-00000000-0000-4000-8000-000000000001",
+        "phrase": {
+          "id": "fix-00000000-0000-4000-8000-000000000001",
+          "group": 0,
+          "pattern": "Fix list",
+          "korean": "우산 챙겼어?",
+          "cue": "Made-up meaning",
+          "style": "C",
+          "level": 1,
+          "source": "Fix list",
+          "status": "unchecked",
+          "accepted": [],
+          "wrongStyle": []
+        }
+      },
+      {
+        "id": "p003",
+        "extraAccepted": [
+          "다른 답"
+        ]
+      },
+      {
+        "id": "p004",
+        "hidden": true
+      }
+    ],
+    "cards": [
+      {
+        "phraseId": "fix-00000000-0000-4000-8000-000000000001",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": "2027-01-05T12:01:00.000Z",
+        "fsrs": {
+          "due": "2027-01-06T08:00:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p001",
+        "stage": "used",
+        "mode": "tiles",
+        "tileStreak": 1,
+        "confirmed": false,
+        "introducedAt": "2027-01-04T12:10:00.000Z",
+        "fsrs": {
+          "due": "2027-01-05T12:10:00.000Z",
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "elapsed_days": 0,
+          "scheduled_days": 1,
+          "reps": 1,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "last_review": "2027-01-04T12:10:00.000Z"
+        }
+      },
+      {
+        "phraseId": "p002",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": "2027-01-04T12:11:00.000Z",
+        "fsrs": {
+          "due": "2027-01-05T12:11:00.000Z",
+          "stability": 0.212,
+          "difficulty": 6.4133,
+          "elapsed_days": 0,
+          "scheduled_days": 1,
+          "reps": 1,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "last_review": "2027-01-04T12:11:00.000Z"
+        }
+      },
+      {
+        "phraseId": "p003",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p004",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p005",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p006",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p007",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p008",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p009",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p010",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p011",
+        "stage": "recall",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": true,
+        "introducedAt": "2027-01-04T12:05:00.000Z",
+        "fsrs": {
+          "due": "2027-01-07T12:05:00.000Z",
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "elapsed_days": 0,
+          "scheduled_days": 3,
+          "reps": 1,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "last_review": "2027-01-04T12:05:00.000Z"
+        }
+      },
+      {
+        "phraseId": "p012",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p013",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p014",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p015",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p016",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p017",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p018",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p019",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p020",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p021",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p022",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p023",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p024",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p025",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p026",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p027",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p028",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p029",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p030",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p031",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p032",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p033",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p034",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p035",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p036",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p037",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p038",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p039",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p040",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p041",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p042",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p043",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p044",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p045",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p046",
+        "stage": "recall",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": true,
+        "introducedAt": "2027-01-04T12:05:00.000Z",
+        "fsrs": {
+          "due": "2027-01-07T12:05:00.000Z",
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "elapsed_days": 0,
+          "scheduled_days": 3,
+          "reps": 1,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "last_review": "2027-01-04T12:05:00.000Z"
+        }
+      },
+      {
+        "phraseId": "p047",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p048",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p049",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p050",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p051",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p052",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p053",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p054",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p055",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p056",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p057",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p058",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p059",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p060",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p061",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p062",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p063",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p064",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p065",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p066",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p067",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p068",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p069",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p070",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p071",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p072",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p073",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p074",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p075",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p076",
+        "stage": "recall",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": true,
+        "introducedAt": "2027-01-04T12:05:00.000Z",
+        "fsrs": {
+          "due": "2027-01-07T12:05:00.000Z",
+          "stability": 2.3065,
+          "difficulty": 2.11810397,
+          "elapsed_days": 0,
+          "scheduled_days": 3,
+          "reps": 1,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 2,
+          "last_review": "2027-01-04T12:05:00.000Z"
+        }
+      },
+      {
+        "phraseId": "p077",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p078",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p079",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p080",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p081",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p082",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p083",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p084",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p085",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p086",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p087",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p088",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p089",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p090",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p091",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p092",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p093",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p094",
+        "stage": "understand",
+        "mode": "keyboard",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p095",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p096",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p097",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p098",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p099",
+        "stage": "understand",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      },
+      {
+        "phraseId": "p100",
+        "stage": "new",
+        "mode": "tiles",
+        "tileStreak": 0,
+        "confirmed": false,
+        "introducedAt": null,
+        "fsrs": {
+          "due": "2027-01-04T12:05:00.000Z",
+          "stability": 0,
+          "difficulty": 0,
+          "elapsed_days": 0,
+          "scheduled_days": 0,
+          "reps": 0,
+          "lapses": 0,
+          "learning_steps": 0,
+          "state": 0
+        }
+      }
+    ],
+    "reviews": [
+      {
+        "phraseId": "p001",
+        "at": "2027-01-04T12:10:00.000Z",
+        "correct": true,
+        "mode": "tiles",
+        "answer": "테스트",
+        "id": 1
+      },
+      {
+        "phraseId": "p002",
+        "at": "2027-01-04T12:11:00.000Z",
+        "correct": false,
+        "mode": "tiles",
+        "answer": "",
+        "id": 2
+      }
+    ],
+    "lessons": [
+      {
+        "day": "2027-01-04",
+        "kind": "full",
+        "minutes": 2.4,
+        "id": 1
+      }
+    ],
+    "talks": [
+      {
+        "day": "2027-01-04",
+        "phraseId": "p001",
+        "used": true,
+        "id": 1
+      }
+    ],
+    "fixes": [
+      {
+        "at": "2027-01-05T12:01:00.000Z",
+        "meant": "Made-up meaning",
+        "said": "우산",
+        "better": "우산 챙겼어?",
+        "type": "word",
+        "style": "C",
+        "phraseId": "fix-00000000-0000-4000-8000-000000000001",
+        "id": 1
+      },
+      {
+        "at": "2027-01-05T12:02:00.000Z",
+        "meant": "Made-up sound",
+        "said": "",
+        "better": "같이",
+        "type": "pronunciation",
+        "style": "P",
+        "id": 2
+      }
+    ],
+    "asks": [
+      {
+        "at": "2027-01-05T12:03:00.000Z",
+        "phraseId": "p002",
+        "answer": "만든 답",
+        "status": "open",
+        "id": 1
+      },
+      {
+        "at": "2027-01-05T12:04:00.000Z",
+        "phraseId": "p003",
+        "answer": "다른 답",
+        "status": "ok",
+        "id": 2
+      }
+    ],
+    "settings": [
+      {
+        "key": "firstUse",
+        "value": "2027-01-04"
+      },
+      {
+        "key": "lastExport",
+        "value": "2027-01-05"
+      },
+      {
+        "key": "moment",
+        "value": "After breakfast"
+      },
+      {
+        "key": "skipDays",
+        "value": 2
+      }
+    ],
+    "checkState": [
+      {
+        "id": "check",
+        "seed": 7,
+        "order": [
+          "p053",
+          "p015",
+          "p008",
+          "p052",
+          "p061",
+          "p021",
+          "p059",
+          "p023",
+          "p100",
+          "p031",
+          "p032",
+          "p077",
+          "p062",
+          "p024",
+          "p017",
+          "p057",
+          "p025",
+          "p010",
+          "p076",
+          "p013",
+          "p089",
+          "p094",
+          "p091",
+          "p050",
+          "p040",
+          "p096",
+          "p042",
+          "p037",
+          "p055",
+          "p071",
+          "p084",
+          "p001",
+          "p088",
+          "p034",
+          "p014",
+          "p072",
+          "p004",
+          "p086",
+          "p060",
+          "p075",
+          "p067",
+          "p080",
+          "p093",
+          "p085",
+          "p027",
+          "p019",
+          "p048",
+          "p069",
+          "p011",
+          "p081",
+          "p066",
+          "p046",
+          "p022",
+          "p044",
+          "p033",
+          "p049",
+          "p068",
+          "p098",
+          "p009",
+          "p007"
+        ],
+        "ratings": {
+          "p053": "say",
+          "p015": "understand",
+          "p008": "new",
+          "p052": "say",
+          "p061": "understand",
+          "p021": "new",
+          "p059": "say",
+          "p023": "understand",
+          "p100": "new",
+          "p031": "say",
+          "p032": "understand",
+          "p077": "new",
+          "p062": "say",
+          "p024": "understand",
+          "p017": "new",
+          "p057": "say",
+          "p025": "understand",
+          "p010": "new",
+          "p076": "say",
+          "p013": "understand",
+          "p089": "new",
+          "p094": "say",
+          "p091": "understand",
+          "p050": "new",
+          "p040": "say",
+          "p096": "understand",
+          "p042": "new",
+          "p037": "say",
+          "p055": "understand",
+          "p071": "new",
+          "p084": "say",
+          "p001": "understand",
+          "p088": "new",
+          "p034": "say",
+          "p014": "understand",
+          "p072": "new",
+          "p004": "say",
+          "p086": "understand",
+          "p060": "new",
+          "p075": "say",
+          "p067": "understand",
+          "p080": "new",
+          "p093": "say",
+          "p085": "understand",
+          "p027": "new",
+          "p019": "say",
+          "p048": "understand",
+          "p069": "new",
+          "p011": "say",
+          "p081": "understand",
+          "p066": "new",
+          "p046": "say",
+          "p022": "understand",
+          "p044": "new",
+          "p033": "say",
+          "p049": "understand",
+          "p068": "new",
+          "p098": "say",
+          "p009": "understand",
+          "p007": "new"
+        },
+        "spot": [
+          "p011",
+          "p098",
+          "p046",
+          "p037",
+          "p076",
+          "p057"
+        ],
+        "spotResults": {
+          "p011": true,
+          "p098": false,
+          "p046": true,
+          "p037": false,
+          "p076": true,
+          "p057": false
+        },
+        "finished": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { loadEnv, type Plugin } from 'vite';
+import { configDefaults, defineConfig } from 'vitest/config';
+import { settingsProblem } from './src/sync/key.ts';
+
+/** Writes dist/sw.js: src/sw.js plus each built file's SHA-256 and a version made from them. */
+function serviceWorker(): Plugin {
+  let root = '';
+  let outDir = '';
+  return {
+    name: 'korean-app-service-worker',
+    apply: 'build',
+    configResolved(config) {
+      root = config.root;
+      outDir = resolve(root, config.build.outDir);
+    },
+    writeBundle: {
+      order: 'post',
+      sequential: true,
+      handler() {
+        const files = readdirSync(outDir, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => relative(outDir, join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
+          .filter((file) => file !== 'sw.js')
+          .sort();
+        const source = readFileSync(join(root, 'src/sw.js'), 'utf8');
+        const sha256 = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
+        const hashes = JSON.stringify(Object.fromEntries(files.map((file) => [file, sha256(readFileSync(join(outDir, file)))])));
+        writeFileSync(join(outDir, 'sw.js'), source
+          .replace('__VERSION__', sha256(source + hashes).slice(0, 16))
+          .replace('__FILES__', hashes));
+      },
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  // Vite copies these values into the app's files, so a wrong one must stop the build.
+  const env = loadEnv(mode, '.', 'VITE_');
+  const problem = settingsProblem(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY);
+  if (problem) throw new Error(problem);
+  return {
+  base: './', // works at the root and under /repo-name/
+  plugins: [serviceWorker()],
+  server: { host: 'localhost', port: 5317, strictPort: true },
+  preview: { host: 'localhost', port: 5317, strictPort: true },
+  // *.spec.ts files are browser tests, run by Playwright.
+  test: { exclude: [...configDefaults.exclude, '**/*.spec.ts'] },
+  };
+});
