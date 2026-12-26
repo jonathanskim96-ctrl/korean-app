@@ -1,6 +1,7 @@
 import type { Unit } from './content/types';
 import { unitPhrases } from './course';
 import type { AppDb, ItemRecord } from './db';
+import type { Deck } from './flashcards/types';
 import { PHRASES } from './data/phrases';
 import type { Sync } from './sync/engine';
 import type { Phrase, Style } from './types';
@@ -8,11 +9,12 @@ import type { Voice } from './voice';
 
 export type ScreenName =
   | 'home' | 'check' | 'review' | 'review-short' | 'lesson' | 'line' | 'fixes' | 'lesson-fixes' | 'fund' | 'settings'
-  | 'signin' | 'map' | 'season';
+  | 'signin' | 'map' | 'season' | 'flashcards';
 
 export interface App {
   db: AppDb;
   units: readonly Unit[]; // the course
+  decks: readonly Deck[]; // flashcards, apart from the course
   now: () => Date;
   voice: Voice;
   /** Null unless the build was given a server, and then nothing about sync is shown. */

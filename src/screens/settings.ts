@@ -1,6 +1,7 @@
 import { addDays, dayKey } from '../dates';
 import { STORES, type MergeSummary, type Store } from '../db';
 import { downloadJson, exportData } from '../export';
+import { hideId, resolveDecks } from '../flashcards/resolve';
 import { ImportError, readImportFile, type ImportFile } from '../importfile';
 import type { Data } from '../merge';
 import { pendingTalk } from '../newday';
@@ -92,13 +93,20 @@ export const settingsScreen: Screen = async (app, root) => {
     return again;
   };
   const labels = textLabels(app.units);
+  // Words hidden in flashcards have ids of their own.
+  const flash = new Map(resolveDecks(app.decks, app.units).flatMap((d) => d.cards).map((c) => [hideId(c.id), c]));
   // Ids this build doesn't know are left out.
   const hidden = [...items.hidden].flatMap((id) => {
     const phrase = items.byId.get(id);
     const label = labels.get(id);
+    const word = flash.get(id);
     if (phrase) {
       return el('div', { className: 'card' }, korean(phrase.korean),
         el('p', { className: 'soft' }, ...withKorean(phrase.cue)), showAgain(id, 'That phrase will show again.'));
+    }
+    if (word) {
+      return el('div', { className: 'card' }, korean(word.korean),
+        el('p', { className: 'soft' }, 'Flashcards: ', ...withKorean(word.english)), showAgain(id, 'That word will show again.'));
     }
     if (label) {
       return el('div', { className: 'card' }, el('p', {}, ...withKorean(label)), showAgain(id, 'That text will show again.'));

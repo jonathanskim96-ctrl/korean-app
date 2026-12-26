@@ -1,6 +1,6 @@
 import { lessonUid, STEP_ORDER } from './course';
 import { PHRASES } from './data/phrases';
-import { SCHEMA_VERSION, STORES, type Store } from './db';
+import { FLASH_AT_MAX, SCHEMA_VERSION, STORES, type Store } from './db';
 import { RULES, type Data, type Row } from './merge';
 
 /** Reads an export file and checks all of it before anything is written. */
@@ -74,6 +74,7 @@ const fsrs = shape({
   learning_steps: optional(count), reps: count, lapses: count, state: oneOf(0, 1, 2, 3),
 });
 const pause = shape({ id: word, start: day, end: optional(day), updatedAt: num });
+const flashMark = shape({ got: bool, at: (v) => amount(v) && (v as number) <= FLASH_AT_MAX });
 /** Pauses with their own ids, none ending before it starts. */
 const pauses: Check = (v) => Array.isArray(v)
   && v.every((p) => pause(p) && ((p as Obj).end === undefined || ((p as Obj).end as string) >= ((p as Obj).start as string)))
@@ -81,6 +82,8 @@ const pauses: Check = (v) => Array.isArray(v)
 const settingValues: Record<string, Check> = {
   pauses,
   firstUse: day, lastExport: day, moment: str,
+  // Flashcard marks, keyed "<wordId>:<ke|ek>". Word ids this build doesn't have are kept.
+  flashcards: (v) => isObj(v) && Object.entries(v).every(([key, mark]) => /^.+:(ke|ek)$/.test(key) && flashMark(mark)),
   skipDays: (v) => count(v) && (v as number) <= 7,
 };
 

@@ -5,10 +5,13 @@ import type { Unit } from './content/types';
 import { dayKey } from './dates';
 import { DB_NAME, openAppDb, readAppData, requestPersistence, UpgradeError } from './db';
 import { downloadJson, exportName } from './export';
+import { DECKS } from './flashcards/decks';
+import type { Deck } from './flashcards/types';
 import { newDayWatcher, pendingTalk } from './newday';
 import { registerServiceWorker } from './register-sw';
 import { checkScreen } from './screens/check';
 import { fixesScreen } from './screens/fixes';
+import { flashcardsScreen } from './screens/flashcards';
 import { fundScreen } from './screens/fund';
 import { homeScreen } from './screens/home';
 import { lessonScreen } from './screens/lesson';
@@ -48,6 +51,14 @@ async function courseUnits(): Promise<readonly Unit[]> {
   return UNITS;
 }
 
+/** ?decks=fixture replaces the flashcard decks, in dev and test builds only. */
+async function flashDecks(): Promise<readonly Deck[]> {
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('decks') === 'fixture') {
+    return (await import('../tests/flashcards-fixture')).FIXTURE_DECKS;
+  }
+  return DECKS;
+}
+
 const screens: Record<ScreenName, Screen> = {
   home: homeScreen,
   check: checkScreen,
@@ -62,6 +73,7 @@ const screens: Record<ScreenName, Screen> = {
   signin: signinScreen,
   map: mapScreen,
   season: seasonScreen,
+  flashcards: flashcardsScreen,
 };
 
 /**
@@ -134,6 +146,7 @@ async function start(shell: HTMLElement): Promise<void> {
   let current: ScreenName = 'home';
   let notice: string | undefined; // the message on the current screen
   const units = await courseUnits();
+  const decks = await flashDecks();
   // Typing that a redraw would lose.
   let typed = false;
   view.addEventListener('input', () => { typed = true; });
@@ -157,6 +170,7 @@ async function start(shell: HTMLElement): Promise<void> {
   const app: App = {
     db,
     units,
+    decks,
     now,
     voice,
     sync,

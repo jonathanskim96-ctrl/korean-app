@@ -152,7 +152,8 @@ export const homeScreen: Screen = async (app, root) => {
   if ((check?.finished && app.units.length) || (await db.getRewards()).length) {
     root.append(button('Coffee fund', () => app.go('fund')));
   }
-  root.append(button('Fix list', () => app.go('fixes')), button('Level map', () => app.go('map')),
+  root.append(button('Flashcards', () => app.go('flashcards')),
+    button('Fix list', () => app.go('fixes')), button('Level map', () => app.go('map')),
     button('Settings', () => app.go('settings')));
 
   const week = weekView(await db.getLessons(), now, skipDays, firstUse, pauses);

@@ -1,0 +1,133 @@
+import { hiddenWords, hideId, resolveDecks, visibleCards, type FlashCard, type ResolvedDeck } from '../flashcards/resolve';
+import { markKey, pickRound, Round, type Direction } from '../flashcards/round';
+import { button, el, korean, once, playButton, trySave, withKorean, type Screen } from '../ui';
+import { HIDDEN } from './reading';
+
+/**
+ * Word practice, apart from the course. It only reads and writes its own marks and the items that hide its
+ * words, so nothing here counts as a lesson, a review, or a day showing up. No scores are shown.
+ */
+export const flashcardsScreen: Screen = async (app, root) => {
+  const { db } = app;
+  const decks = resolveDecks(app.decks, app.units);
+  const run = once();
+  let direction: Direction = 'ke';
+
+  /** A deck's words that aren't hidden, as stored now. */
+  async function shown(): Promise<ResolvedDeck[]> {
+    const hidden = hiddenWords(await db.getItems(), app.units);
+    return decks.map((d) => ({ ...d, cards: visibleCards(d.cards, hidden) }));
+  }
+  const words = (n: number) => `${n} ${n === 1 ? 'word' : 'words'}`;
+  const home = () => button('Home', () => app.go('home'));
+
+  /** Replace what is on screen, and move the focus to the new view. */
+  function view(title: string, focus: HTMLElement | null, ...body: (Node | null)[]): void {
+    app.voice.stop();
+    const heading = el('h1', { tabIndex: -1, textContent: title });
+    root.replaceChildren(heading, ...body.filter((n): n is Node => !!n));
+    window.scrollTo(0, 0);
+    (focus ?? heading).focus({ preventScroll: true });
+  }
+
+  const toList = () => run(async () => list(await shown()));
+  function list(all: ResolvedDeck[]): void {
+    view('Flashcards', null,
+      el('p', { className: 'soft', textContent: "Practice as much as you like. It doesn't count as a lesson." }),
+      ...all.map((d) => button(`${d.title} (${words(d.cards.length)})`, () => setup(d))),
+      home());
+  }
+
+  function setup(deck: ResolvedDeck): void {
+    const choice = (value: Direction, label: string) => {
+      const input = el('input', { type: 'radio', name: 'direction', value, checked: direction === value });
+      input.addEventListener('change', () => { direction = value; });
+      return el('label', { className: 'choice' }, input, label);
+    };
+    view(deck.title, null,
+      el('p', { textContent: words(deck.cards.length) }),
+      ...(deck.cards.length
+        ? [
+          el('fieldset', {}, el('legend', { textContent: 'Direction' }),
+            choice('ke', 'Korean to English'), choice('ek', 'English to Korean')),
+          button('Start', () => start(deck.id), 'primary'),
+        ]
+        : [el('p', { className: 'notice', textContent: 'Every word here is hidden. You can show them again in Settings.' })]),
+      button('All decks', toList),
+      home());
+  }
+
+  /** A new round, from the words and marks as they are now. */
+  const start = (id: string) => run(async () => {
+    const deck = (await shown()).find((d) => d.id === id)!;
+    if (!deck.cards.length) return setup(deck);
+    const cards = pickRound(deck.cards, await db.getFlash(), direction, app.now().getTime());
+    question(deck, new Round(cards));
+  });
+
+  /** The side that asks. It goes inside a button on the front, so it is a span. */
+  const front = (card: FlashCard) => (direction === 'ke'
+    ? korean(card.korean, 'span')
+    : el('span', { className: 'cue' }, ...withKorean(card.english)));
+
+  function question(deck: ResolvedDeck, round: Round<FlashCard>, message?: string): void {
+    const card = round.current();
+    if (!card) return done(deck, message);
+    const flip = () => answer(deck, round, card);
+    const face = button('', flip, 'card flash');
+    face.replaceChildren(front(card));
+    view(deck.title, face,
+      message ? el('p', { className: 'notice', textContent: message }) : null,
+      face,
+      direction === 'ke' ? playButton(app, card.korean) : null,
+      button('Show answer', flip, 'primary'),
+      ...leave(deck, round, card));
+  }
+
+  /** "This sounds off" and "Stop", under either side of a card. */
+  function leave(deck: ResolvedDeck, round: Round<FlashCard>, card: FlashCard): Node[] {
+    const off: HTMLButtonElement = button('This sounds off', () => run(async () => {
+      const id = hideId(card.id);
+      const hide = async () => {
+        const record = (await db.getItems()).find((i) => i.id === id) ?? { id };
+        await db.putItem({ ...record, hidden: true, hiddenAt: Date.now() });
+      };
+      if (!await trySave(app, off, hide)) return;
+      round.drop();
+      question(deck, round, HIDDEN);
+      app.announce(HIDDEN);
+    }));
+    return [off, button('Stop', toList)];
+  }
+
+  function answer(deck: ResolvedDeck, round: Round<FlashCard>, card: FlashCard): void {
+    const back = direction === 'ke' ? el('p', { className: 'cue' }, ...withKorean(card.english)) : korean(card.korean);
+    const face = el('div', { className: 'card flash', tabIndex: -1 },
+      front(card),
+      back,
+      card.note ? el('p', { className: 'soft' }, ...withKorean(card.note)) : null,
+      card.polite ? el('p', {}, 'Polite: ', korean(card.polite, 'span')) : null);
+    const give = (got: boolean) => run(async () => {
+      const save = () => db.markFlash(markKey(card.id, direction), got, app.now().getTime());
+      if (round.isFirst() && !await trySave(app, answers, save)) return;
+      round.answer(got);
+      question(deck, round);
+    });
+    const answers: HTMLElement = el('div', { className: 'row' },
+      button('Again', () => give(false)), button('Got it', () => give(true), 'primary'));
+    view(deck.title, face, face, playButton(app, card.korean), answers, ...leave(deck, round, card));
+    app.announce([direction === 'ke' ? card.english : card.korean, card.note, card.polite && `Polite: ${card.polite}`]
+      .filter(Boolean).join(' '));
+  }
+
+  function done(deck: ResolvedDeck, message?: string): void {
+    view(deck.title, null,
+      message ? el('p', { className: 'notice', textContent: message }) : null,
+      el('p', { textContent: 'Round done.' }),
+      button('Another round', () => start(deck.id), 'primary'),
+      button('All decks', toList),
+      home());
+  }
+
+  list(await shown());
+};

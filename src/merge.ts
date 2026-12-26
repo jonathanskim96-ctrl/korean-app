@@ -1,4 +1,4 @@
-import type { AskRecord, FixRecord, ItemRecord, LessonRecord, ReviewRecord, SettingRecord, Store, TalkRecord } from './db';
+import type { AskRecord, FixRecord, FlashMarks, ItemRecord, LessonRecord, ReviewRecord, SettingRecord, Store, TalkRecord } from './db';
 import type { CheckState } from './check';
 import { STEP_ORDER, type LessonProgress } from './course';
 import type { RewardRecord } from './fund';
@@ -96,6 +96,16 @@ function mergeSetting(local: SettingRecord, other: SettingRecord): SettingRecord
       const value = [...byId.values()].sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
       const updatedAt = Math.max(stamp(local), stamp(other));
       return { key: 'pauses', value, ...(Number.isFinite(updatedAt) ? { updatedAt } : {}) };
+    }
+    case 'flashcards': {
+      // Every mark from both. For one that both have, the later answer wins.
+      const marks = new Map(Object.entries(local.value as FlashMarks));
+      for (const [key, theirs] of Object.entries(other.value as FlashMarks)) {
+        const old = marks.get(key);
+        marks.set(key, old ? pick(old, theirs, (m) => m.at) : theirs);
+      }
+      const updatedAt = Math.max(stamp(local), stamp(other));
+      return { key: 'flashcards', value: Object.fromEntries(marks), ...(Number.isFinite(updatedAt) ? { updatedAt } : {}) };
     }
     case 'skipDays':
       return local.updatedAt === undefined && other.updatedAt === undefined ? local : pick(local, other, stamp);

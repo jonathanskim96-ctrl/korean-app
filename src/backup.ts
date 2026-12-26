@@ -8,7 +8,7 @@ export interface SafetyCopy { takenAt: string; schemaVersion: number; stores: Da
  * Each release with a new number here copies the data once when it first opens it.
  * Raise it only when a release changes how saved data is written.
  */
-export const SAFETY_BUILD = 1;
+export const SAFETY_BUILD = 2;
 
 export class SafetyCopyError extends Error {
   constructor(cause: unknown) {

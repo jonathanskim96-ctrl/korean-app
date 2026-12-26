@@ -29,6 +29,12 @@ export interface FixRecord {
 }
 export interface AskRecord { id?: number; uid?: string; at: Date; phraseId: string; answer: string; status: 'open' | 'ok' | 'no' }
 export interface SettingRecord { key: string; value: unknown; updatedAt?: number }
+/** The last saved flashcard answer for one word in one direction. */
+export interface FlashMark { got: boolean; at: number }
+/** The `flashcards` setting, keyed "<wordId>:<ke|ek>". */
+export type FlashMarks = Record<string, FlashMark>;
+/** The latest time a Date can hold. Far past it, adding 1 changes nothing, and no newer answer could win. */
+export const FLASH_AT_MAX = 8.64e15;
 
 export const STORES = ['items', 'cards', 'reviews', 'lessons', 'talks', 'fixes', 'asks', 'settings', 'checkState', 'progress', 'rewards'] as const;
 export type Store = (typeof STORES)[number];
@@ -539,6 +545,16 @@ export async function openAppDb(name = DB_NAME, events: TabEvents = {}) {
     putSettings: (values: Record<string, unknown>) =>
       atomic(['settings'], (tx, queue) => {
         for (const [key, value] of Object.entries(values)) queue(tx.objectStore('settings').put(stamped({ key, value })));
+      }),
+    getFlash: async () => ((await db.get('settings', 'flashcards')) as { value: FlashMarks } | undefined)?.value ?? {},
+    /** Read and change the marks in one transaction, so two tabs keep each other's answers. */
+    markFlash: (key: string, got: boolean, nowMs: number) =>
+      atomic(['settings'], async (tx, queue) => {
+        const row = (await tx.objectStore('settings').get('flashcards')) as { value: FlashMarks } | undefined;
+        const value = row?.value ?? {};
+        // Always later than the mark it replaces, even with the clock set back.
+        const at = Math.min(Math.max(nowMs, (value[key]?.at ?? -1) + 1), FLASH_AT_MAX);
+        queue(tx.objectStore('settings').put(stamped({ key: 'flashcards', value: { ...value, [key]: { got, at } } })));
       }),
     getPauses: async () => ((await db.get('settings', 'pauses')) as { value: Pause[] } | undefined)?.value ?? [],
     /** Pause from `start`, until resumed or until `end`, the first day back. Nothing happens if already paused. */

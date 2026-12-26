@@ -10,6 +10,9 @@ On Windows, double-click `start-app.bat`. Elsewhere, run `npm install`, then `np
 ## Pauses
 In **Settings**, choose **Pause from today**, with a return date if you like. Reviews, skip days, and the course freeze, and nothing piles up. To end the pause, choose **Resume** on the home screen, or **Resume now** in **Settings**.
 
+## Flashcards
+**Flashcards** on the home screen is extra word practice, from Korean to English or from English to Korean. It doesn't count as a lesson, and shows no score. Choose **This sounds off** to hide a word that seems wrong, and bring it back in **Settings** under **Hidden**.
+
 ## Listening
 There's no recorded audio yet. If your device has a Korean voice, you can hear answers, words, and readings. Without one, you just read.
 
@@ -30,7 +33,7 @@ Run `npm install` first.
 Progress is saved in your browser, so export it from **Settings** now and then. Keep the file private, because it includes your Fix list notes, and never commit it.
 
 ## Sync
-Sync is off until you set it up. Create a Supabase project, run `supabase/schema.sql` in its SQL editor, check that row-level security is on for every table, create your account in Supabase under **Authentication**, then **Users**, and turn off new sign-ups. Then copy `.env.example` to `.env.local`, and fill in the project URL and the publishable key. Never use the secret or service_role key.
+Sync is off until you set it up. Create a Supabase project, run `supabase/schema.sql` in its SQL editor, check that row-level security is on for every table, create your account in Supabase under **Authentication**, then **Users**, and turn off new sign-ups. Supabase's Email sign-in provider must be on. Then copy `.env.example` to `.env.local`, and fill in the project URL and the publishable key. Never use the secret or service_role key.
 
 ## Publishing
 `.github/workflows/pages.yml` tests, builds, and publishes the app to GitHub Pages. In the repository settings, set Pages to use GitHub Actions. For sync, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as repository variables. Do both before the first push. On a free GitHub account, Pages needs a public repository.

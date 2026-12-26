@@ -451,3 +451,35 @@ test('the dev server registers no worker', async ({ page }) => {
   await page.waitForTimeout(500);
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
 });
+
+test('flashcards work in airplane mode, and the marks survive a reload', async ({ page, context }) => {
+  const site = await serve('/app/');
+  await install(page, site);
+  await offline(context, site);
+  await page.reload();
+  await btn(page, 'Flashcards').click();
+  // Whichever deck comes first, so nothing here depends on the words.
+  await page.getByRole('button', { name: /\(\d+ words?\)$/ }).first().click();
+  await btn(page, 'Start').click();
+  const done = page.getByText('Round done.');
+  for (let i = 0; i < 25 && !await done.isVisible(); i++) {
+    await btn(page, 'Show answer').click();
+    await btn(page, 'Got it').click();
+    // The next card's front, or the end. The answered card stays while its mark saves.
+    await expect(page.locator('button.flash').or(done)).toBeVisible();
+  }
+  await expect(done).toBeVisible();
+  const marks = () => page.evaluate(() => new Promise<number>((found) => {
+    const open = indexedDB.open('korean-app');
+    open.onsuccess = () => {
+      const get = open.result.transaction('settings').objectStore('settings').get('flashcards');
+      get.onsuccess = () => { found(Object.keys(get.result.value).length); open.result.close(); };
+    };
+  }));
+  const saved = await marks();
+  expect(saved).toBeGreaterThan(0);
+  await page.reload();
+  await expect(btn(page, 'Flashcards')).toBeVisible();
+  expect(await marks()).toBe(saved);
+  await site.close();
+});
