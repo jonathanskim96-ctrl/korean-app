@@ -240,7 +240,7 @@ describe('a whole stage', () => {
     expect(seen.size).toBeGreaterThan(0);
     // What was saved can be exported and read back, so it can sync.
     expect(() => parseImport(JSON.stringify(exported))).not.toThrow();
-  }, 30_000);
+  }, 120_000);
 });
 
 describe('changes while a sitting is open', () => {

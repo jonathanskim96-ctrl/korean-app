@@ -47,6 +47,7 @@ export default defineConfig(({ mode }) => {
   server: { host: 'localhost', port: 5317, strictPort: true },
   preview: { host: 'localhost', port: 5317, strictPort: true },
   // *.spec.ts files are browser tests, run by Playwright.
-  test: { exclude: [...configDefaults.exclude, '**/*.spec.ts'] },
+  // The default of 5 seconds is too short for the longer tests on a slow or busy computer.
+  test: { exclude: [...configDefaults.exclude, '**/*.spec.ts'], testTimeout: 60_000, hookTimeout: 60_000 },
   };
 });

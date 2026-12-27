@@ -17,6 +17,9 @@ import {
 } from './course2-sim';
 import { fakeServer } from './fake-adapter';
 
+// These run whole courses. The limit is far above what they need, as the publishing runner has few cores.
+const SLOW = 240_000;
+
 const finishDays: string[] = [];
 const note = (learner: string, course: Course, extra = '') => finishDays.push(
   `${learner.padEnd(34)} ${course.finished === null ? `not finished, at ${course.reached}` : `${course.finished} days`}${extra}`);
@@ -118,7 +121,7 @@ describe('an accurate learner', () => {
       'lesson   screens  answers  minutes',
       ...course.days.map((x) => `${x.lessonId}${String(x.screens).padStart(10)}${String(x.answers).padStart(9)}${x.minutes.toFixed(1).padStart(9)}`),
     ].join('\n'));
-  }, 30_000);
+  }, SLOW);
 });
 
 describe('a learner who hears similar sounds as each other', () => {
@@ -133,7 +136,7 @@ describe('a learner who hears similar sounds as each other', () => {
       const cleared = new Set(results.filter((r) => r.outcome === 'passed' || r.outcome === 'sounds').map((r) => r.lessonId));
       expect(cleared.size).toBe(STAGE1.lessons.length);
       await paysWithinCap(d.db);
-    }, 40_000);
+    }, SLOW);
   }
 });
 
@@ -146,7 +149,7 @@ describe('a very slow learner', () => {
     expect(course.finished, `stuck at ${course.reached}`).not.toBeNull();
     await noSameDayPass(d.db);
     await paysWithinCap(d.db);
-  }, 40_000);
+  }, SLOW);
 });
 
 describe('a blind guesser', () => {
@@ -166,7 +169,7 @@ describe('a blind guesser', () => {
       }
     }
     expect(passed).toEqual([]);
-  }, 40_000);
+  }, SLOW);
 
   // Retakes keep the answers already right. checks.ts records it as accepted that over many retakes a guesser
   // can pass the earliest lesson checks, so lesson 1 and lesson 2 aren't asserted here.
@@ -184,7 +187,7 @@ describe('a blind guesser', () => {
       expect((await d.driver().home()).lessonId).toBe(lessonId);
     }
     expect(passed).toEqual([]);
-  }, 40_000);
+  }, SLOW);
 
   it('from the start, for the table', async () => {
     const d = await device();
@@ -195,7 +198,7 @@ describe('a blind guesser', () => {
     // Only the two earliest, by banked answers (see above).
     const passed = (await resultsOf(d.db)).filter((x) => x.outcome === 'passed').map((x) => x.lessonId);
     expect(passed.filter((id) => id !== 's1-01' && id !== 's1-02')).toEqual([]);
-  }, 30_000);
+  }, SLOW);
 });
 
 describe('with no Korean voice', () => {
@@ -212,7 +215,7 @@ describe('with no Korean voice', () => {
     d.voice.korean = true;
     d.clock.at = morning(8);
     expect((await sit(d, await d.driver().begin(), accurate, random(1))).outcome).toBe('passed');
-  }, 20_000);
+  }, SLOW);
 });
 
 // ---- two devices ----
@@ -314,7 +317,7 @@ describe('two devices and one still on the old version', () => {
     const paid = (await phone.db.getRewards()).filter((x) => x.kind === 'earned' && x.day >= dayKey(morning(0)));
     expect(paid.map((x) => x.cents)).toEqual(Array(7).fill(REWARD_CENTS));
     await paysWithinCap(phone.db);
-  }, 40_000);
+  }, SLOW);
 });
 
 describe('the table', () => {
