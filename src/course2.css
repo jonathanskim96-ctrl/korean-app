@@ -39,3 +39,9 @@ button.k-quiet { background: transparent; border-color: transparent; color: var(
 .k-miss-row { display: flex; align-items: center; gap: 8px; }
 .k-miss-row > div { flex: 1; min-width: 0; }
 .k-miss-row > button { width: auto; margin: 0; }
+
+/* Room held for a line's longest text (see screens/k/start.ts). */
+.k-held { display: grid; }
+.k-held > * { grid-area: 1 / 1; }
+.k-room { visibility: hidden; }
+.k-room::before { content: attr(data-room); }

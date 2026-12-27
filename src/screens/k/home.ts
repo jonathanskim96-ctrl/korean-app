@@ -25,10 +25,15 @@ const STATUS: Record<DayStatus, string> = {
 const FEEDBACK = "You've finished your first five lessons. Note anything that felt too slow, too hard, or unclear, "
   + 'and ask for it to be changed. Nothing is locked.';
 
-const LABELS: Record<KRow['type'], { begin: string; again: string; on: string }> = {
-  lesson: { begin: "Start today's lesson", again: "Start today's lesson", on: 'Continue lesson' },
-  practice: { begin: "Start today's practice", again: "Start today's practice", on: 'Continue practice' },
-  check: { begin: 'Start the check', again: 'Retake the check', on: 'Continue the check' },
+const LABELS: Record<KRow['type'], { begin: string; again: string; on: string; silent: string }> = {
+  lesson: {
+    begin: "Start today's lesson", again: "Start today's lesson", on: 'Continue lesson', silent: 'Open the lesson anyway',
+  },
+  practice: {
+    begin: "Start today's practice", again: "Start today's practice", on: 'Continue practice',
+    silent: 'Open the practice anyway',
+  },
+  check: { begin: 'Start the check', again: 'Retake the check', on: 'Continue the check', silent: 'Open the check anyway' },
 };
 
 const NO_VOICE = 'No Korean voice was found on this device. Lessons wait until it has one, because they can\'t be '
@@ -199,7 +204,9 @@ async function nextUp(app: App, course: Curriculum, silent: boolean): Promise<No
   return [
     card(`Stage ${lesson.stage}, lesson ${lessonNumber(lesson)}`, line(lesson.title),
       ...(state.type === 'practice' ? [line('Nothing new today. You take the check again, and then go over what you missed.', 'soft')] : [])),
-    button(state.open ? labels.on : state.retake ? labels.again : labels.begin, () => app.go('k-lesson'), 'primary'),
+    // With no voice it can't be passed, so it isn't offered as if it could. A voice can still load late.
+    button(silent ? labels.silent : state.open ? labels.on : state.retake ? labels.again : labels.begin,
+      () => app.go('k-lesson'), silent ? '' : 'primary'),
     ...(reviewable && plans.review ? [short] : []),
   ];
 }

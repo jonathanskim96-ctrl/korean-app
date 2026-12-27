@@ -122,7 +122,7 @@ test('nothing is written until Start, which saves the day once', async ({ page }
 
   await btn(page, 'Start the new course').dblclick();
   await expect(main(page)).toHaveText("Start today's lesson");
-  await expect(page.getByText('The new course has started.')).toBeVisible();
+  await expect(page.locator('p.notice', { hasText: 'The new course has started.' })).toBeVisible();
   expect(await courseRow(page)).toEqual({ started: TODAY });
 });
 
@@ -131,7 +131,7 @@ test('with no Korean voice, the start screen says so and what to do', async ({ p
   await page.goto(FIXTURE);
   await btn(page, 'Get started').click();
   await expect(page.getByRole('status')).toContainText("No Korean voice was found, so you couldn't pass lessons yet.");
-  await expect(page.getByRole('status')).toContainText('text-to-speech');
+  await expect(page.locator('p.soft', { hasText: 'text-to-speech' }).filter({ visible: true })).toBeVisible();
   await expect(btn(page, 'Play a test word')).toBeHidden();
   await fits(page, 'start-no-voice');
   expect(await courseRow(page)).toBeUndefined();
@@ -272,7 +272,8 @@ test('Home is drawn at once, and the note comes later without moving anything he
   await page.clock.runFor(1000);
   await expect(note(page)).toBeVisible();
   await expect(btn(page, 'Settings')).toBeFocused();
-  expect(await main(page).boundingBox()).toEqual(where);
+  // The lesson button changes where it stands.
+  expect(await btn(page, 'Open the lesson anyway').boundingBox()).toEqual(where);
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
@@ -386,8 +387,12 @@ test('with no voice, Home says so, and does not offer a lesson that would end at
   await open(page, REAL, started, false);
   // The first day still has things to type and build.
   await expect(note(page)).toContainText('Lessons wait until it has one');
-  await expect(main(page)).toHaveText("Start today's lesson");
+  // It is still a way in, but no longer offered as the thing to do.
+  await expect(btn(page, "Start today's lesson")).toHaveCount(0);
+  await expect(main(page)).toHaveCount(0);
   await fits(page, 'home-no-voice-first-day');
+  await btn(page, 'Open the lesson anyway').click();
+  await expect(h1(page, 'Korean App')).toHaveCount(0);
 
   await sitWithoutVoice(page);
 
@@ -579,18 +584,25 @@ test('the note after lesson 5 locks nothing, and goes after lesson 6', async ({ 
   await expect(note).toHaveCount(0);
 });
 
-test('after lesson 21, Stage 2 is still to come, and review goes on', async ({ page }) => {
+test('after lesson 21, Stage 2 begins by itself', async ({ page }) => {
   const stage1 = CURRICULUM.lessons.filter((l) => l.stage === 1).map((l) => l.id);
   expect(stage1).toHaveLength(21);
-  // This holds until a Stage 2 lesson is added, which then simply appears.
-  test.skip(CURRICULUM.lessons.length > stage1.length, 'Stage 2 is written.');
   await open(page, REAL, { ...started, ...passed(stage1) });
-  await expect(h2(page, 'Stage 1 is done')).toBeVisible();
-  await expect(page.getByText('Stage 2 will come as an update. Review and flashcards keep working.')).toBeVisible();
+  await expect(h2(page, 'Stage 2, lesson 1')).toBeVisible();
+  await expect(main(page)).toHaveText("Start today's lesson");
+});
+
+test('after the last Stage 3 lesson, that stage is done, more will come, and review goes on', async ({ page }) => {
+  expect(CURRICULUM.lessons.at(-1)!.stage).toBe(3);
+  await open(page, REAL, { ...started, ...passed(CURRICULUM.lessons.map((l) => l.id)) });
+  await expect(h2(page, 'Stage 3 is done')).toBeVisible();
+  await expect(page.getByText('Stage 4 will come as an update. Review and flashcards keep working.')).toBeVisible();
   await expect(main(page)).toHaveText('Start review');
   await expect(btn(page, 'Flashcards')).toBeVisible();
   await expect(page.getByRole('button', { name: /lesson|the check/ })).toHaveCount(0);
   await fits(page, 'home-out-of-lessons');
+  await btn(page, 'Where you are').click();
+  await expect(h2(page, 'Stage 3 is done')).toBeVisible();
 });
 
 test('a waiting line is asked about, and a late export is mentioned', async ({ page }) => {
@@ -642,3 +654,30 @@ test('Home shows how sync stands', async ({ page }) => {
   await expect(page.getByText(/^Sync:/)).toHaveCount(0);
   await fits(page, 'home-sign-in-again');
 });
+
+// A button that moves as it is tapped can put Start under a finger aimed at Home.
+for (const width of [360, 320]) {
+  for (const korean of [true, false]) {
+    test(`at ${width} px, no button on the start screen moves as the voice test speaks (voice: ${korean})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await voice(page, korean);
+      await page.clock.install(); // holds back the "no voice" message until asked for
+      await page.goto(FIXTURE);
+      await btn(page, 'Get started').click();
+      await expect(h1(page, 'Start the new course')).toBeVisible();
+      const places = () => page.evaluate(() => [...document.querySelectorAll('#app button')]
+        .filter((b) => /^(Start the new course|Home)$/.test(b.textContent!))
+        .map((b) => [b.textContent, b.getBoundingClientRect().top + window.scrollY]));
+      const before = await places();
+      expect(before).toHaveLength(2);
+      if (korean) {
+        await btn(page, 'Play a test word').click();
+        await expect(page.getByRole('status')).toHaveText('You should have heard the word above.');
+      } else {
+        await page.clock.runFor(2000);
+        await expect(page.getByRole('status')).toContainText('No Korean voice was found');
+      }
+      expect(await places()).toEqual(before);
+    });
+  }
+}

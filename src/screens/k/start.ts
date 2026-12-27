@@ -16,15 +16,38 @@ const SAMPLE = '아이';
 const VOICE_WAIT = 1500;
 const SAY_AFTER = 500;
 
-const NO_VOICE = "No Korean voice was found, so you couldn't pass lessons yet. On an Android phone, open the "
-  + "phone's Settings, search for “text-to-speech”, and install Korean. Then close this app completely, and reopen it.";
+const LOOKING = 'Looking for a Korean voice…';
+const FOUND = 'A Korean voice was found. Play it to make sure you can hear it.';
+const NO_VOICE = "No Korean voice was found, so you couldn't pass lessons yet.";
+const NO_VOICE_HOW = "On an Android phone, open the phone's Settings, search for “text-to-speech”, and install "
+  + 'Korean. Then close this app completely, and reopen it.';
 const NOT_HEARD = "If you heard nothing, turn up the volume. If it's still silent, install Korean in your phone's "
   + 'text-to-speech settings.';
 
+/**
+ * A line with room kept for the longest thing it will say, so that nothing below it moves. A button that moves
+ * as it is tapped can put Start under a finger aimed at Home.
+ */
+function held(line: HTMLElement, ...texts: string[]): HTMLElement {
+  // Drawn by the stylesheet and never seen or read out.
+  const room = texts.map((text) => {
+    const space = el('p', { className: `k-room ${line.className}` });
+    space.dataset.room = text;
+    space.setAttribute('aria-hidden', 'true');
+    return space;
+  });
+  return el('div', { className: 'k-held' }, ...room, line);
+}
+
 function voiceTest(app: App): HTMLElement {
-  const state = el('p', { textContent: 'Looking for a Korean voice…' });
+  const state = el('p', { textContent: LOOKING });
   state.setAttribute('role', 'status');
-  const advice = el('p', { className: 'soft', textContent: NOT_HEARD, hidden: true });
+  const advice = el('p', { className: 'soft', textContent: NOT_HEARD });
+  advice.style.visibility = 'hidden';
+  const say = (text: string) => {
+    advice.textContent = text;
+    advice.style.visibility = '';
+  };
   const play: HTMLButtonElement = button('Play a test word', async () => {
     play.setAttribute('aria-busy', 'true');
     state.textContent = 'Playing…';
@@ -33,20 +56,24 @@ function voiceTest(app: App): HTMLElement {
     if (!play.isConnected) return;
     play.removeAttribute('aria-busy');
     state.textContent = played === 'unavailable' ? "The test word didn't play." : 'You should have heard the word above.';
-    advice.hidden = false;
+    say(NOT_HEARD);
   });
-  play.hidden = true;
+  play.style.visibility = 'hidden';
   let timer: ReturnType<typeof setTimeout>;
   const found = () => {
     if (app.audio.source(SAMPLE) === null) return false;
     clearTimeout(timer);
-    state.textContent = 'A Korean voice was found. Play it to make sure you can hear it.';
-    play.hidden = false;
+    state.textContent = FOUND;
+    advice.style.visibility = 'hidden';
+    play.style.visibility = '';
     return true;
   };
   if (!found()) {
     timer = setTimeout(() => {
-      if (!found()) state.textContent = NO_VOICE;
+      if (found()) return;
+      state.textContent = NO_VOICE;
+      say(NO_VOICE_HOW);
+      app.announce(NO_VOICE_HOW);
     }, VOICE_WAIT);
     app.voice.whenAvailable(found);
   }
@@ -54,7 +81,7 @@ function voiceTest(app: App): HTMLElement {
   word.classList.add('big');
   return el('div', { className: 'card' }, el('h2', { textContent: 'Test the Korean voice' }),
     word, el('p', { textContent: "This means “child.” You don't need to read it yet, only hear it." }),
-    state, play, advice);
+    held(state, FOUND, NO_VOICE), play, held(advice, NOT_HEARD, NO_VOICE_HOW));
 }
 
 export async function kStartScreen(app: App, root: HTMLElement): Promise<void> {

@@ -397,8 +397,10 @@ test('a frozen window of this version does not block opening', async () => {
     const second = await chrome.tab(site.url);
     await second.front();
     await expect.poll(hasButton(second, 'Settings'), { timeout: 15_000 }).toBe(true);
+    // A hidden window's timers run about once a second anyway, so only a much longer gap shows it was frozen.
+    await new Promise((done) => setTimeout(done, 3000));
     await first.freeze(false);
-    await expect.poll(() => longestGap(first)).toBeGreaterThan(1000);
+    await expect.poll(() => longestGap(first)).toBeGreaterThan(2500);
   } finally {
     await chrome.close();
     await site.close();

@@ -174,6 +174,7 @@ export function aeoForms(stem: string): string[] {
   if (s.final) {
     const regular = stem + aeo(s.vowel);
     if (s.final === 'ㄹ' && stem.endsWith('말')) return [regular, change(stem, { final: null })]; // 하지 마
+    if (stem.endsWith('재미있')) return [regular, `${stem.slice(0, -3)}재밌어`]; // 재밌어요, 재밌었어요
     if (!odd) return stem.endsWith('놓') ? [regular, change(stem, { vowel: 'ㅘ', final: null })] : [regular];
     if (s.final === 'ㅂ') return [change(stem, { final: null }) + (ends(stem, '돕 곱') ? '와' : '워')];
     if (s.final === 'ㄷ') return [change(stem, { final: 'ㄹ' }) + aeo(s.vowel), ...(odd === 'both' ? [regular] : [])];

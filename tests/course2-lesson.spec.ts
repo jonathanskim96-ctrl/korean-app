@@ -602,8 +602,8 @@ test('after the last lesson, it says more is coming and offers review', async ({
 });
 
 test("the phone's keyboard is offered from lesson s2-25, and then used", async ({ page }) => {
-  // Stage 2 isn't written yet, so a made-up lesson of that name stands in.
-  await page.route('**/src/course2/content/s2b.ts*', (route) => route.fulfill({
+  // Stage 2 waits for its review, so a made-up lesson of that name stands in, in a part that isn't hidden.
+  await page.route('**/src/course2/content/s4-u01-02.ts*', (route) => route.fulfill({
     contentType: 'text/javascript',
     body: `export default { items: [], checks: [], lessons: [{ id: 's2-25', stage: 2, title: 'Your phone', type: 'words',
       units: [], items: [], syllables: [], pages: [], earSets: [] }] };`,
@@ -630,10 +630,10 @@ test("the phone's keyboard is offered from lesson s2-25, and then used", async (
 });
 
 test('typed from English: "Mine may be right" swaps the question, once', async ({ page }) => {
-  // Stage 3 isn't written yet, so a made-up lesson stands in. Its check types earlier words from English.
-  await page.route('**/src/course2/content/s3.ts*', (route) => route.fulfill({
+  // Stage 3 waits for its review, so a made-up lesson stands in, in the next part's place. Its check types earlier words from English.
+  await page.route('**/src/course2/content/s4-u01-02.ts*', (route) => route.fulfill({
     contentType: 'text/javascript',
-    body: `export default { items: [], checks: [], lessons: [{ id: 's3-01', stage: 3, title: 'From English',
+    body: `export default { items: [], checks: [], lessons: [{ id: 's4-01', stage: 4, title: 'From English',
       type: 'sentences', units: [], items: [], syllables: [], pages: [], earSets: [] }] };`,
   }));
   // Every item has been met, and none is due, so the lesson is its check alone.
@@ -681,12 +681,12 @@ test('an answer given in another tab first opens the sitting again', async ({ pa
 });
 
 test('a sentence is built from word tiles', async ({ page }) => {
-  // No sentence is written yet, so a made-up one stands in.
+  // Stage 3's sentences wait for their review, so a made-up one stands in, in the next part's place.
   const sentence = {
     id: 'ks-3-001', kind: 'sentence', korean: '아이 나무', english: 'a child, a tree', pattern: 'made-up', words: [],
     accepted: [], level: 1, politeness: 'N', source: 'AI-written', status: 'unchecked',
   };
-  await page.route('**/src/course2/content/s3.ts*', (route) => route.fulfill({
+  await page.route('**/src/course2/content/s4-u01-02.ts*', (route) => route.fulfill({
     contentType: 'text/javascript',
     body: `export default { items: [${JSON.stringify(sentence)}], checks: [], lessons: [{ id: 's3-01', stage: 3,
       title: 'Sentences', type: 'sentences', units: [], items: ['ks-3-001'], syllables: [], pages: [], earSets: [] }] };`,
@@ -740,6 +740,30 @@ test('another right answer from English isn\'t called the same sound', async ({ 
   await redraws(page, () => btn(page, 'Review').click());
   await expect(h1(page, 'Type it in Korean')).toBeVisible();
   await type(page, '우유 하나');
+  await redraws(page, () => btn(page, 'Check').click());
+  await expect(h1(page, 'Right')).toBeVisible();
+  await expect(page.locator('.k-answer')).toContainText('Another way to say it');
+  await expect(page.locator('section')).not.toContainText('sounds the same');
+});
+
+test('another word that fits a sentence\'s blank isn\'t called the same sound', async ({ page }) => {
+  // Every word of the made-up sentence has another right one, so it doesn't matter which is blanked.
+  const sentence = {
+    id: 'ks-3-901', kind: 'sentence', korean: '아이 나무', english: 'a child, a tree', pattern: 'made-up', words: [],
+    accepted: ['아이 이모', '오이 나무'], level: 1, politeness: 'N', source: 'AI-written', status: 'unchecked',
+  };
+  await page.route('**/src/course2/content/s4-u01-02.ts*', (route) => route.fulfill({
+    contentType: 'text/javascript',
+    body: `export default { items: [${JSON.stringify(sentence)}], checks: [], lessons: [{ id: 's4-01', stage: 4,
+      title: 'Sentences', type: 'sentences', units: [], items: ['ks-3-901'], syllables: [], pages: [], earSets: [] }] };`,
+  }));
+  await start(page, 'ok', {
+    progress: [past(CURRICULUM.lessons.map((l) => result(l.id)))], cards: [{ ...due('ks-3-901'), step: 2, half: true, mode: 'tiles' }],
+  });
+  await redraws(page, () => btn(page, 'Review').click());
+  await expect(page.locator('section')).toContainText('□');
+  const first = /□ 나무/.test((await page.locator('section').textContent())!);
+  await type(page, first ? '오이' : '이모');
   await redraws(page, () => btn(page, 'Check').click());
   await expect(h1(page, 'Right')).toBeVisible();
   await expect(page.locator('.k-answer')).toContainText('Another way to say it');

@@ -14,4 +14,4 @@ import s4e from './s4-u09-10';
 /** In teaching order. */
 export const PARTS: readonly StagePart[] = [s1a, s1b, s2a, s2b, s3, s4a, s4b, s4c, s4d, s4e];
 
-export const CURRICULUM: Curriculum = joinParts(PARTS);
+export const CURRICULUM: Curriculum = joinParts(PARTS); // the Stage 4 parts are still empty

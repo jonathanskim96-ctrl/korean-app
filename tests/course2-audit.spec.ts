@@ -32,9 +32,10 @@ const LIVE_BUILD = 2;
  * 'new' is what the switch publishes: VITE_COURSE not set (the Playwright config sets it to 'old' for the other
  * specs, so it is removed here), and nothing else changed. 'old' stands for the live app,
  * with the old course and its safety build. Until the switch is made, flag.ts doesn't read VITE_COURSE, so the
- * one line is changed here; once it does, 'new' is built from the source as it is.
+ * one line is changed here; once it does, 'new' is built from the source as it is. 'stage1' stands for the
+ * release before this one: 'new', with only the Stage 1 parts of the course.
  */
-function variant(name: 'old' | 'new'): Plugin {
+function variant(name: keyof typeof builds): Plugin {
   const change = (code: string, from: RegExp, to: string) => {
     if (!from.test(code)) throw new Error(`course2-audit.spec: ${from} no longer matches`);
     return code.replace(from, to);
@@ -44,9 +45,12 @@ function variant(name: 'old' | 'new'): Plugin {
     enforce: 'pre',
     transform(code, id) {
       const file = id.replaceAll('\\', '/').split('/src/')[1];
+      if (file === 'course2/content/index.ts' && name === 'stage1') {
+        return change(code, /joinParts\(PARTS\)/, 'joinParts(PARTS.slice(0, 2))');
+      }
       if (file === 'course2/flag.ts') {
-        if (name === 'new' && code.includes('VITE_COURSE')) return;
-        return change(code, /NEW_COURSE: boolean = [^;]+;/, `NEW_COURSE: boolean = ${name === 'new'};`);
+        if (name !== 'old' && code.includes('VITE_COURSE')) return;
+        return change(code, /NEW_COURSE: boolean = [^;]+;/, `NEW_COURSE: boolean = ${name !== 'old'};`);
       }
       if (file === 'backup.ts' && name === 'old') {
         return change(code, /SAFETY_BUILD = \d+;/, `SAFETY_BUILD = ${LIVE_BUILD};`);
@@ -55,7 +59,7 @@ function variant(name: 'old' | 'new'): Plugin {
   };
 }
 
-const builds = { old: '', new: '' };
+const builds = { old: '', new: '', stage1: '' };
 let temp = '';
 
 test.beforeAll(async () => {
@@ -69,7 +73,7 @@ test.beforeAll(async () => {
   process.env.VITE_SUPABASE_URL = '';
   process.env.VITE_SUPABASE_ANON_KEY = '';
   try {
-    for (const name of ['old', 'new'] as const) {
+    for (const name of ['old', 'new', 'stage1'] as const) {
       if (name === 'old') process.env.VITE_COURSE = 'old';
       else delete process.env.VITE_COURSE;
       builds[name] = join(temp, name);
@@ -358,6 +362,8 @@ test('Start, lesson 1 with no network partway, lesson 2 the next day, a failed c
   await btn(page, 'Get started').tap();
   await fits(page, 'start');
   await btn(page, 'Play a test word').tap();
+  // Start is tapped only once the voice test has had its say.
+  await expect(page.getByRole('status').filter({ hasText: /You should have heard|didn't play/ })).toBeVisible();
   await btn(page, 'Start the new course').tap();
   await expect(btn(page, "Start today's lesson")).toBeVisible();
   expect(await courseSettings(page)).toHaveLength(1);
@@ -419,3 +425,74 @@ test('Start, lesson 1 with no network partway, lesson 2 the next day, a failed c
   expect(outside).toEqual([]);
   await site.close();
 });
+
+// The next release, over an installed Stage 1 app that is left open.
+for (const [who, passed, before, after] of [
+  ['partway through Stage 1', 10, 'Stage 1, lesson 11', 'Stage 1, lesson 11'],
+  ['finished with Stage 1', 21, 'Stage 1 is done', 'Stage 2, lesson 1'],
+] as const) {
+  test(`updated in place, someone ${who} goes on, and an open tab keeps what is typed`, async ({ context, page }) => {
+    await prepare(context, page);
+    const site = await serve();
+    site.dir = builds.stage1;
+    await page.goto(site.url);
+    await expect(btn(page, 'Get started')).toBeVisible();
+    const ids = CURRICULUM.lessons.slice(0, passed).map((l) => l.id);
+    const at = new Date(2027, 0, 3, 12);
+    await put(page, {
+      settings: [{ key: 'course', value: { started: '2027-01-01' } }],
+      progress: [{
+        uid: 'u3001-l1', unit: 3001, lesson: 1, step: 'take', startedDay: '2027-01-03', completedDay: '2027-01-03',
+        updatedAt: at, k: {
+          lessonId: ids[0], type: 'lesson', queue: [], done: [], answers: [], setAside: [],
+          results: ids.map((lessonId) => (
+            { id: `${lessonId}:passed`, lessonId, day: '2027-01-03', outcome: 'passed', right: [], missed: [], sets: [] })),
+        },
+      }],
+      cards: [{ ...createCard('kw-1-001', at, 'understand'), introducedAt: at }],
+      reviews: [{ uid: 'made-up-1', phraseId: 'kw-1-001', at, correct: true, mode: 'tiles', answer: 'made up' }],
+      rewards: [{ uid: 'made-up-2', at, day: '2027-01-03', kind: 'earned', cents: 300 }],
+    });
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: before, exact: true })).toBeVisible();
+    await btn(page, 'Fix list').tap();
+    const field = page.getByLabel('What you meant');
+    await field.fill('Half typed');
+    const data = await snapshot(page);
+    const cacheNames = () => page.evaluate(async () => (await caches.keys()).join());
+    const installed = await cacheNames();
+    let loads = 0;
+    page.on('load', () => { loads++; });
+
+    site.dir = builds.new;
+    const fresh = await context.newPage();
+    fresh.on('pageerror', (e) => errors.push(e.message));
+    await fresh.goto(site.url);
+    await expect.poll(async () => {
+      const now = await cacheNames();
+      return now !== installed && !now.includes(',');
+    }, { timeout: 30_000 }).toBe(true);
+    // Past the time the new worker gives a window to answer.
+    await fresh.waitForTimeout(6000);
+    expect(loads).toBe(0);
+    await expect(field).toHaveValue('Half typed');
+
+    await fresh.reload();
+    await expect(fresh.getByRole('heading', { name: after, exact: true })).toBeVisible();
+    // Opening the new version changes no record.
+    expect(await snapshot(fresh)).toEqual(data);
+    await redraws(fresh, () => btn(fresh, "Start today's lesson").tap());
+    const lessonNow = (await rows(fresh, 'progress')).map((r) => r.k.lessonId);
+    expect(lessonNow).toContain(passed === 21 ? 's2-01' : 's1-11');
+    const now = await snapshot(fresh);
+    for (const [store, list] of Object.entries(data)) {
+      expect(list.filter((row) => !now[store]!.includes(row)), `${store} changed or gone`).toEqual([]);
+    }
+    expect(loads).toBe(0);
+    await expect(field).toHaveValue('Half typed');
+    expect(errors).toEqual([]);
+    expect(outside).toEqual([]);
+    await site.close();
+  });
+}

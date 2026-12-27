@@ -1,6 +1,6 @@
 import type { Phrase } from '../types';
 
-// Korean, cue, style, and level match section 6 of phase-1-plan.md exactly (tests/phrases.test.ts checks this).
+// Korean, cue, style, and level match tests/data/phrase-table.md exactly (tests/phrases.test.ts checks this).
 // The judge ignores spacing and punctuation, so variants that differ only in those aren't listed.
 export const PHRASES: Phrase[] = [
   {

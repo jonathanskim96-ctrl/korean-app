@@ -942,7 +942,11 @@ function sentenceBlank(item: Item, others: readonly Item[], taught: ReadonlySet<
   const known = new Set([item.korean, ...item.accepted].flatMap((s) => s.split(/\s+/).map(bare)));
   const pool = shuffle([...new Set(others.filter((o) => o.kind !== 'letter').flatMap((o) => o.korean.split(/\s+/).map(bare)))]
     .filter((t) => !known.has(t) && within(t, taught)), seed);
-  return { masked, answer, accepted: [answer], wrong: distinct(answer, pool, 3) };
+  // Another word is right too when it completes an accepted sentence: 전 for 저는, or 빵 for 빵을.
+  const also = item.kind === 'letter' ? [] : item.accepted.map((s) => s.split(/\s+/).map(bare))
+    .filter((words) => words.length === tokens.length && words.every((w, n) => n === i || w === bare(tokens[n]!)))
+    .map((words) => words[i]!);
+  return { masked, answer, accepted: [...new Set([answer, ...also])], wrong: distinct(answer, pool, 3) };
 }
 
 /** The four (or, very early, fewer) texts to choose from when matching by ear. */

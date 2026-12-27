@@ -20,7 +20,7 @@ const LIST: readonly string[] = [
   '존나', '졸라', '조낸', '쉬발', '쉬팔', '슈발', '쉬바', '슈바', '쓰바', '쓰파', '씨빠', '씨불', '시불', '쓰불', '씨벌', '시벌', '씨버', '시버', '십새',
   '십할', '염병', '옘병', '젠장', '우라질', '닥쳐', '뻑큐', '빡큐', '퍽큐', '똥꼬', '조빠', '아가리', '처먹', '쳐먹', '뻑유', '쌍욕', '니엄', '똘아', '찌질', '짭새', '매춘', '몸파', '빡대', '골빈', '개돼', '쪼까', '쌔꺄', '봊', '잦',
   // sexual
-  '뽀지', '자쥐', '보쥐', '보짓', '잠지', '짬지', '찌찌', '젖', '불알', '부랄', '사까', '아다', '후다', '딸딸', '딸치', '빨통', '따먹', '떡치', '꼴려',
+  '뽀지', '자쥐', '보쥐', '보짓', '잠지', '짬지', '찌찌', '젖', '불알', '부랄', '사까', '아다', '후다', '딸딸', '딸치', '딸먹', '빨통', '따먹', '떡치', '꼴려',
   '후빨', '보추', '섹시', '에로', '포르', '콘돔', '정액', '강간', '성교', '음부', '음경', '항문',
   // more insults and slurs
   '고자', '개새', '개자', '개소', '쌍놈', '쌍것', '창놈', '창년', '엠창', '네미', '쉐끼', '호구', '머저', '멍청', '거지', '그지', '꼴통', '변태', '뒈지',
@@ -28,11 +28,17 @@ const LIST: readonly string[] = [
   '난쟁',
 ];
 
-/** Barred only as the whole text, because they sit inside an ordinary word (아버지). */
-const WHOLE: readonly string[] = ['버지'];
+/** Barred only as the whole text, because they sit inside an ordinary word (아버지, 섹터). */
+const WHOLE: readonly string[] = ['버지', '섹'];
 
 /** Ordinary words that sound like a listed one (뒈지). Always allowed, as spelled here. */
 const ORDINARY: ReadonlySet<string> = new Set(['돼지']);
+
+/**
+ * Pieces of ordinary words that sound like a listed one (계세 in 안녕히 계세요, like 개새). Spelled this way, they are
+ * passed over inside a longer text, or every wrong choice for the phrase would be barred. Alone, they stay barred.
+ */
+const ORDINARY_PIECES: readonly string[] = ['계세'];
 
 const KEYS = LIST.map(pronKey);
 const WHOLE_KEYS = new Set(WHOLE.map(pronKey));
@@ -45,5 +51,8 @@ export function blocked(text: string, allowed?: ReadonlySet<string>): boolean {
   const plain = [...text.normalize('NFC').replace(/[\s\p{P}]/gu, '')];
   if (ORDINARY.has(plain.join('')) || allowed?.has(plain.join(''))) return false;
   const readings = [plain.join(''), ...(plain.length === 2 ? [[...plain].reverse().join('')] : [])];
-  return readings.map(pronKey).some((key) => WHOLE_KEYS.has(key) || KEYS.some((word) => key.includes(word)));
+  const pieces = plain.length > 2
+    ? ORDINARY_PIECES.reduce((texts, piece) => texts.flatMap((t) => t.split(piece)), readings) : readings;
+  return readings.some((t) => WHOLE_KEYS.has(pronKey(t)))
+    || pieces.map(pronKey).some((key) => KEYS.some((word) => key.includes(word)));
 }

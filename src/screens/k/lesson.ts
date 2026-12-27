@@ -398,11 +398,13 @@ export async function runSitting(app: App, root: HTMLElement, mode: Mode): Promi
   ): void {
     const yours = completed(exercise, value);
     const exact = normalize(yours) === normalize(correct);
-    // Two spellings sound the same only where the answer was heard. From English, it is another right answer.
-    const another = ok && !exact && (exercise.kind === 'english' || exercise.kind === 'buildWords');
+    const item = curriculum.items.find((i) => i.id === exercise.itemId);
+    // Two spellings sound the same only where the answer was heard. From English, or in a sentence's blank, it is
+    // another right answer.
+    const another = ok && !exact && (exercise.kind === 'english' || exercise.kind === 'buildWords'
+      || (exercise.masked !== undefined && item?.kind === 'sentence'));
     const title = value === null ? 'Here\'s the answer' : !ok ? 'Not quite'
       : exact || another ? 'Right' : 'That sounds the same';
-    const item = curriculum.items.find((i) => i.id === exercise.itemId);
     const meaning = exercise.english ?? item?.english;
 
     let control: AudioControl | undefined;

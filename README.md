@@ -1,6 +1,6 @@
 # Korean App
 
-A web app for learning Korean from the first letter, with short daily lessons, review, and optional sync between devices. Only the first stage, the alphabet, is here so far. The Korean was written by AI, and no fluent speaker has checked it.
+A web app for learning Korean from the first letter, with short daily lessons, review, and optional sync between devices. The first three stages are here so far: the alphabet, first words, and first sentences. The Korean was written by AI, and no fluent speaker has checked it.
 
 ## Run it
 You need Node.js 22.12 or newer in version 22, any version 24, or version 26 or newer. Versions 23 and 25 aren't supported. Get Node.js from nodejs.org. The first run needs the internet.
@@ -11,7 +11,7 @@ On Windows, double-click `start-app.bat`. Elsewhere, run `npm install`, then `np
 In **Settings**, choose **Pause from today**, with a return date if you like. Reviews, skip days, and the course freeze, and nothing piles up. To end the pause, choose **Resume** on the home screen, or **Resume now** in **Settings**.
 
 ## The course
-Tap **Get started** on the home screen. Each lesson aims for about 20 minutes, with one a day. A word counts as learned only once you've spelled it from sound yourself, on a later day than you first met it. Checks show no score. Later stages arrive as updates.
+Tap **Get started** on the home screen. Each lesson aims for about 20 minutes, with one a day. A word counts as learned only once you've spelled it from sound yourself, on a later day than you first met it. Checks show no score. The last stage, themed units, arrives as an update.
 
 ## Listening
 There's no recorded audio yet. The app uses your device's Korean voice, so you need one to pass lessons. On Android, search the phone's Settings for "text-to-speech", and install Korean.

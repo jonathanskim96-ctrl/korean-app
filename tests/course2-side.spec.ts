@@ -144,7 +144,7 @@ test("today's line offers casual lines that can be read and heard", async ({ pag
   await fits(page, 'line');
   await page.getByRole('radio').check();
   await btn(page, 'Done').click();
-  await expect(page.getByText('Line saved. Say it to her when it fits.')).toBeVisible();
+  await expect(page.locator('p.notice', { hasText: 'Line saved. Say it to her when it fits.' })).toBeVisible();
   expect((await rows(page, 'talks')).map((t) => t.phraseId)).toEqual(['kw-1-001']);
 });
 
