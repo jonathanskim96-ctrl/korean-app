@@ -1,6 +1,6 @@
 import type { Unit, UnitItem } from '../content/types';
 import { PHRASES } from '../data/phrases';
-import type { ItemRecord } from '../db';
+import type { FlashMarks, ItemRecord } from '../db';
 import type { Deck, FlashWord } from './types';
 
 /** A word ready to show: a new word as it is, or a course word with its Korean and labels from the unit. */
@@ -40,9 +40,12 @@ export interface Hidden { ids: ReadonlySet<string>; expressions: ReadonlySet<str
  * also hides a flashcard with the same Korean. One word alone is never matched by its text, as it can mean
  * something else (배 is a stomach and a pear). Course words are matched by their ids.
  */
-export function hiddenWords(items: readonly ItemRecord[], units: readonly Unit[]): Hidden {
+export function hiddenWords(
+  items: readonly ItemRecord[], units: readonly Unit[], more: readonly { id: string; korean: string }[] = [],
+): Hidden {
   const ids = new Set(items.filter((i) => i.hidden).map((i) => i.id));
-  const known = [...PHRASES, ...units.flatMap((u) => u.items), ...items.flatMap((i) => (i.phrase ? [i.phrase] : []))];
+  const known = [...PHRASES, ...units.flatMap((u) => u.items), ...items.flatMap((i) => (i.phrase ? [i.phrase] : [])),
+    ...more];
   return {
     ids,
     expressions: new Set(known.filter((k) => ids.has(k.id)).map((k) => plain(k.korean)).filter((k) => k.includes(' '))),
@@ -52,3 +55,13 @@ export function hiddenWords(items: readonly ItemRecord[], units: readonly Unit[]
 /** Leaves out words hidden in flashcards, and those hidden elsewhere in the app. */
 export const visibleCards = (cards: readonly FlashCard[], { ids, expressions }: Hidden): FlashCard[] =>
   cards.filter((c) => !ids.has(hideId(c.id)) && !ids.has(c.id) && !expressions.has(plain(c.korean)));
+
+/**
+ * The new course keeps its flashcard marks under keys of their own, "new:<wordId>:<ke|ek>", so the marks made
+ * before it are neither used nor written over.
+ */
+export const COURSE_MARK = 'new:';
+
+/** The new course's marks, keyed as a round reads them. */
+export const courseMarks = (marks: FlashMarks): FlashMarks => Object.fromEntries(Object.entries(marks)
+  .filter(([key]) => key.startsWith(COURSE_MARK)).map(([key, mark]) => [key.slice(COURSE_MARK.length), mark]));

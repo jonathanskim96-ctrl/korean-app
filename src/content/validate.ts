@@ -21,13 +21,13 @@ import type { Explanation, Line, Meta, Unit } from './types';
 export type SeasonTable = ReadonlyMap<number, { theme: string; pattern: string }>;
 
 export interface ValidateOptions {
-  /** The section 6 table. Pass it for real units; theme and mainPattern must equal its cells. */
+  /** The season table. Pass it for real units; theme and mainPattern must equal its cells. */
   table?: SeasonTable;
   /** Built-in phrases that unit items must not repeat. */
   phrases?: readonly Phrase[];
 }
 
-/** Reads "First season: weekly units" from korean-app-plan.md. */
+/** Reads the "First season: weekly units" table. */
 export function readSeasonTable(plan: string): SeasonTable {
   const table = new Map<number, { theme: string; pattern: string }>();
   let inTable = false;
@@ -87,7 +87,7 @@ function isAddress(text: string): boolean {
 const isLoneAddress = (s: string) => isAddress(s) && (wordsOf(s).length === 1 || wordsOf(s).at(-1) === '씨');
 
 /** Why a sentence doesn't fit its label, or null. A strict P or H sentence must end politely. */
-function endingProblem(sentence: string, politeness: string, strict: boolean): string | null {
+export function endingProblem(sentence: string, politeness: string, strict: boolean): string | null {
   if (politeness === 'N' || isLoneAddress(sentence)) return null;
   const comma = sentence.lastIndexOf(',');
   const body = comma >= 0 && isAddress(sentence.slice(comma + 1)) ? sentence.slice(0, comma) : sentence;
@@ -101,7 +101,7 @@ function endingProblem(sentence: string, politeness: string, strict: boolean): s
 }
 
 /** Split after . ? ! and …, but not inside a number such as 2.5. */
-const sentences = (text: string) => {
+export const sentences = (text: string) => {
   const parts = text.split(/([.?!…。？！]+)(?=\s|["'”’)]|$)/); // sentence, end mark, sentence, ...
   return parts.flatMap((s, i) =>
     i % 2 === 0 && normalize(s) ? [{ text: s.trim(), exclaimed: /[!！]/.test(parts[i + 1] ?? '') }] : []);

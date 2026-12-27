@@ -1,6 +1,6 @@
 # Korean App
 
-A web app for practicing Korean, with review cards, short daily lessons in ten themed units, and optional sync between devices. The Korean was written by AI and hasn't been checked by a fluent speaker.
+A web app for learning Korean from the first letter, with short daily lessons, review, and optional sync between devices. Only the first stage, the alphabet, is here so far. The Korean was written by AI, and no fluent speaker has checked it.
 
 ## Run it
 You need Node.js 22.12 or newer in version 22, any version 24, or version 26 or newer. Versions 23 and 25 aren't supported. Get Node.js from nodejs.org. The first run needs the internet.
@@ -10,17 +10,14 @@ On Windows, double-click `start-app.bat`. Elsewhere, run `npm install`, then `np
 ## Pauses
 In **Settings**, choose **Pause from today**, with a return date if you like. Reviews, skip days, and the course freeze, and nothing piles up. To end the pause, choose **Resume** on the home screen, or **Resume now** in **Settings**.
 
-## Flashcards
-**Flashcards** on the home screen is extra word practice, from Korean to English or from English to Korean. It doesn't count as a lesson, and shows no score. Choose **This sounds off** to hide a word that seems wrong, and bring it back in **Settings** under **Hidden**.
+## The course
+Tap **Get started** on the home screen. Each lesson aims for about 20 minutes, with one a day. A word counts as learned only once you've spelled it from sound yourself, on a later day than you first met it. Checks show no score. Later stages arrive as updates.
 
 ## Listening
-There's no recorded audio yet. If your device has a Korean voice, you can hear answers, words, and readings. Without one, you just read.
+There's no recorded audio yet. The app uses your device's Korean voice, so you need one to pass lessons. On Android, search the phone's Settings for "text-to-speech", and install Korean.
 
-## After the ten units
-The season ends with catch-up lessons, a free week, a short check with no score, and then a summary. Only the first season is written.
-
-## Level map
-The **Level map** opens 70 days after first use, not counting paused days. It shows how many words and phrases are New, Understand, Recall, or Used in Levels 1 to 6. The levels are estimates, and only Levels 1 and 2 have items so far.
+## Flashcards
+**Flashcards** on the home screen is extra word practice, from Korean to English or from English to Korean. A word appears once you've learned its letters. It doesn't count as a lesson, and shows no score. Choose **This sounds off** to hide a word that seems wrong, and bring it back in **Settings** under **Hidden**.
 
 ## Test and build
 Run `npm install` first.

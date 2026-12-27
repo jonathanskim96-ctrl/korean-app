@@ -1,5 +1,6 @@
 import { toPhrase } from './content/adapt';
 import type { LessonNo, Unit, UnitItem } from './content/types';
+import type { KRow } from './course2/types';
 import { CATCH_UP_FIRST_LESSON_MINUTES, CATCH_UP_MINUTES } from './away';
 import { addDayKey, addDays, dayKey, daysBetween } from './dates';
 import type { AskRecord, ReviewRecord } from './db';
@@ -61,6 +62,7 @@ export interface LessonProgress {
   exampleFor?: string; // the new word whose example phrase comes next
   quizMissed?: string[]; // quiz items that come back to Review
   disputed?: string[]; // review ids, once for each "Mine may be right"
+  k?: KRow; // set on the new course's rows
 }
 
 export interface PendingAnswer {

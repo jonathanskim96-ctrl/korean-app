@@ -1,7 +1,8 @@
 /** Korean speech from a voice installed on this computer only, so no text is sent online. */
 export function createVoice() {
   const synth: SpeechSynthesis | undefined = window.speechSynthesis;
-  const find = () => synth?.getVoices().find((v) => v.localService && /^ko([-_]|$)/i.test(v.lang));
+  const list = () => synth?.getVoices().filter((v) => v.localService && /^ko([-_]|$)/i.test(v.lang)) ?? [];
+  const find = () => list()[0];
   const waiting = new Set<() => void>();
   let listening = false;
   let answerDue = false; // the learner has just answered, so the next answer screen reads it aloud
@@ -23,6 +24,8 @@ export function createVoice() {
   synth?.getVoices(); // some browsers start loading voices only when first asked
   return {
     available: () => !!find(),
+    /** Every Korean voice on this device, for the new course to take turns between. */
+    voices: list,
     /** Voices can load late. Calls back once one exists. */
     whenAvailable(show: () => void): void {
       if (find()) return show();

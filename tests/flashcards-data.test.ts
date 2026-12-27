@@ -156,7 +156,7 @@ describe('saving a mark', () => {
 
 describe('the first open with flashcards', () => {
   it('copies data saved by the build before, once, and leaves it as it was', async () => {
-    expect(SAFETY_BUILD).toBe(2);
+    expect(SAFETY_BUILD).toBe(3);
     const name = fresh();
     const first = await openAppDb(name);
     await first.mergeIn(fixture());
@@ -172,7 +172,7 @@ describe('the first open with flashcards', () => {
     const had = await count();
     const db = await openAppDb(name);
     expect(await count()).toBe(had + 1);
-    expect((await lastSafetyCopy(`${name}-backup`))!.build).toBe(2);
+    expect((await lastSafetyCopy(`${name}-backup`))!.build).toBe(3);
     expect(stable((await db.exportAll()).stores)).toBe(before);
     db.close();
     (await openAppDb(name)).close();

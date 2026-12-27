@@ -10,10 +10,13 @@ const dateOf = (day: string) => {
   return new Date(y!, m! - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-function entry(reward: RewardRecord): HTMLElement {
+/** The new course numbers its sittings from unit 3001, which names no unit the learner knows. */
+const isSitting = (unit: number) => unit > 3000 && unit % 1000 < 100;
+
+function entry(reward: RewardRecord, newCourse: boolean): HTMLElement {
   const lesson = /^lesson:u(\d+)-l(\d)$/.exec(reward.uid);
   const what = reward.kind === 'spent' ? 'Spent'
-    : !lesson ? 'Lesson'
+    : !lesson || (newCourse && isSitting(Number(lesson[1]))) ? 'Lesson'
       : isCatchUp(Number(lesson[1])) ? `Catch-up lesson ${catchUpNumber(Number(lesson[1]), Number(lesson[2]))}`
         : `Unit ${Number(lesson[1])}, Lesson ${lesson[2]}`;
   return el('div', { className: 'entry' },
@@ -37,7 +40,8 @@ export const fundScreen: Screen = async (app, root) => {
   const total = balance(rewards);
   const month = earnedInMonth(rewards, dayKey(app.now()));
   const cap = dollars(MONTH_CAP_CENTS);
-  const over = await noneLeft(app);
+  // The new course has no season, so nothing is said about one ending.
+  const over = !app.course && await noneLeft(app);
   const title = el('h1', { tabIndex: -1, textContent: 'Coffee fund' });
   const spending = el('div', {});
   const soft = (textContent: string) => el('p', { className: 'soft', textContent });
@@ -107,6 +111,6 @@ export const fundScreen: Screen = async (app, root) => {
       soft('The app only keeps track. It never moves money.')),
     spending,
     el('h2', { textContent: 'History' }),
-    rewards.length ? el('div', { className: 'card' }, ...[...rewards].reverse().map(entry)) : soft('Nothing yet.'),
+    rewards.length ? el('div', { className: 'card' }, ...[...rewards].reverse().map((r) => entry(r, !!app.course))) : soft('Nothing yet.'),
     button('Home', () => app.go('home')));
 };

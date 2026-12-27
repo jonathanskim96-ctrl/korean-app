@@ -1,4 +1,7 @@
-import { hiddenWords, hideId, resolveDecks, visibleCards, type FlashCard, type ResolvedDeck } from '../flashcards/resolve';
+import { canRead, readTaught } from '../course2/taught';
+import {
+  COURSE_MARK, courseMarks, hiddenWords, hideId, resolveDecks, visibleCards, type FlashCard, type ResolvedDeck,
+} from '../flashcards/resolve';
 import { markKey, pickRound, Round, type Direction } from '../flashcards/round';
 import { button, el, korean, once, playButton, trySave, withKorean, type Screen } from '../ui';
 import { HIDDEN } from './reading';
@@ -8,15 +11,28 @@ import { HIDDEN } from './reading';
  * words, so nothing here counts as a lesson, a review, or a day showing up. No scores are shown.
  */
 export const flashcardsScreen: Screen = async (app, root) => {
-  const { db } = app;
+  const { db, course } = app;
   const decks = resolveDecks(app.decks, app.units);
   const run = once();
   let direction: Direction = 'ke';
 
-  /** A deck's words that aren't hidden, as stored now. */
+  /** While the new course is on, whether some word still waits for its letters. */
+  let waiting = false;
+
+  /**
+   * A deck's words that aren't hidden, as stored now. While the new course is on, only words whose letters
+   * have been taught, and only decks that have any.
+   */
   async function shown(): Promise<ResolvedDeck[]> {
-    const hidden = hiddenWords(await db.getItems(), app.units);
-    return decks.map((d) => ({ ...d, cards: visibleCards(d.cards, hidden) }));
+    const hidden = hiddenWords(await db.getItems(), app.units, course?.items);
+    let ready = decks;
+    if (course) {
+      const taught = await readTaught(db, course);
+      const taughtOnly = decks.map((d) => ({ ...d, cards: d.cards.filter((c) => canRead(c.korean, taught)) }));
+      waiting = taughtOnly.some((d, i) => d.cards.length < decks[i]!.cards.length);
+      ready = taughtOnly.filter((d) => d.cards.length);
+    }
+    return ready.map((d) => ({ ...d, cards: visibleCards(d.cards, hidden) }));
   }
   const words = (n: number) => `${n} ${n === 1 ? 'word' : 'words'}`;
   const home = () => button('Home', () => app.go('home'));
@@ -35,6 +51,12 @@ export const flashcardsScreen: Screen = async (app, root) => {
     view('Flashcards', null,
       el('p', { className: 'soft', textContent: "Practice as much as you like. It doesn't count as a lesson." }),
       ...all.map((d) => button(`${d.title} (${words(d.cards.length)})`, () => setup(d))),
+      waiting ? el('p', {
+        className: 'notice',
+        textContent: all.length
+          ? 'More words appear as you learn their letters.'
+          : "No flashcards are ready yet. A word appears here once you've learned all of its letters in your lessons.",
+      }) : null,
       home());
   }
 
@@ -52,7 +74,10 @@ export const flashcardsScreen: Screen = async (app, root) => {
             choice('ke', 'Korean to English'), choice('ek', 'English to Korean')),
           button('Start', () => start(deck.id), 'primary'),
         ]
-        : [el('p', { className: 'notice', textContent: 'Every word here is hidden. You can show them again in Settings.' })]),
+        : [el('p', {
+          className: 'notice',
+          textContent: `Every word ${course ? 'ready ' : ''}here is hidden. You can show them again in Settings.`,
+        })]),
       button('All decks', toList),
       home());
   }
@@ -61,7 +86,8 @@ export const flashcardsScreen: Screen = async (app, root) => {
   const start = (id: string) => run(async () => {
     const deck = (await shown()).find((d) => d.id === id)!;
     if (!deck.cards.length) return setup(deck);
-    const cards = pickRound(deck.cards, await db.getFlash(), direction, app.now().getTime());
+    const marks = await db.getFlash();
+    const cards = pickRound(deck.cards, course ? courseMarks(marks) : marks, direction, app.now().getTime());
     question(deck, new Round(cards));
   });
 
@@ -108,7 +134,8 @@ export const flashcardsScreen: Screen = async (app, root) => {
       card.note ? el('p', { className: 'soft' }, ...withKorean(card.note)) : null,
       card.polite ? el('p', {}, 'Polite: ', korean(card.polite, 'span')) : null);
     const give = (got: boolean) => run(async () => {
-      const save = () => db.markFlash(markKey(card.id, direction), got, app.now().getTime());
+      const key = (course ? COURSE_MARK : '') + markKey(card.id, direction);
+      const save = () => db.markFlash(key, got, app.now().getTime());
       if (round.isFirst() && !await trySave(app, answers, save)) return;
       round.answer(got);
       question(deck, round);

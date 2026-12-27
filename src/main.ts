@@ -2,8 +2,12 @@ import './styles.css';
 import { SafetyCopyError } from './backup';
 import { UNITS } from './content';
 import type { Unit } from './content/types';
+import { createPlayer } from './course2/audio/player';
+import { CURRICULUM } from './course2/content';
+import { databaseName, readFlags, syncConfig, type Flags } from './course2/flag';
+import type { Curriculum } from './course2/types';
 import { dayKey } from './dates';
-import { DB_NAME, openAppDb, readAppData, requestPersistence, UpgradeError } from './db';
+import { openAppDb, readAppData, requestPersistence, UpgradeError } from './db';
 import { downloadJson, exportName } from './export';
 import { DECKS } from './flashcards/decks';
 import type { Deck } from './flashcards/types';
@@ -14,6 +18,11 @@ import { fixesScreen } from './screens/fixes';
 import { flashcardsScreen } from './screens/flashcards';
 import { fundScreen } from './screens/fund';
 import { homeScreen } from './screens/home';
+import { kLessonScreen } from './screens/k/lesson';
+import { kPracticeScreen } from './screens/k/practice';
+import { kReviewScreen } from './screens/k/review';
+import { kStartScreen } from './screens/k/start';
+import { kWhereScreen } from './screens/k/where';
 import { lessonScreen } from './screens/lesson';
 import { lineScreen } from './screens/line';
 import { mapScreen } from './screens/map';
@@ -21,10 +30,10 @@ import { reviewScreen } from './screens/review';
 import { seasonScreen } from './screens/season';
 import { settingsScreen } from './screens/settings';
 import { signinScreen } from './screens/signin';
-import { readConfig } from './sync/config';
 import { createSync } from './sync/engine';
+import { askForWorker, CLOSE_OTHERS, REOPEN, waitForOthers } from './tabs';
 import { supabaseAdapter } from './sync/supabase';
-import { button, el, withKorean, type App, type Screen, type ScreenName } from './ui';
+import { button, el, NO_AUDIO, withKorean, type App, type Screen, type ScreenName } from './ui';
 import { createVoice } from './voice';
 
 /** ?today=YYYY-MM-DD moves the clock, in dev and test builds only. */
@@ -59,6 +68,12 @@ async function flashDecks(): Promise<readonly Deck[]> {
   return DECKS;
 }
 
+/** Null while the new course is off. ?course=fixture, in dev and test builds only, uses the made-up one. */
+async function newCourse(flags: Flags): Promise<Curriculum | null> {
+  if (import.meta.env.DEV && flags.fixture) return (await import('../tests/course2-fixture')).FIXTURE_CURRICULUM;
+  return flags.course ? CURRICULUM : null;
+}
+
 const screens: Record<ScreenName, Screen> = {
   home: homeScreen,
   check: checkScreen,
@@ -74,13 +89,19 @@ const screens: Record<ScreenName, Screen> = {
   map: mapScreen,
   season: seasonScreen,
   flashcards: flashcardsScreen,
+  'k-start': kStartScreen,
+  'k-lesson': kLessonScreen,
+  'k-review': (app, root) => kReviewScreen(app, root, false),
+  'k-review-short': (app, root) => kReviewScreen(app, root, true),
+  'k-where': kWhereScreen,
+  'k-practice': kPracticeScreen,
 };
 
 /**
  * The safety copies can't be used, or the storage couldn't be updated, so nothing may be written.
  * The data can still be exported.
  */
-function stopped(view: HTMLElement, status: HTMLElement, problem: string): void {
+function stopped(view: HTMLElement, status: HTMLElement, problem: string, database: string): void {
   const say = (text: string) => { status.textContent = text; result.textContent = text; };
   const result = el('p', {});
   view.replaceChildren(
@@ -92,7 +113,7 @@ function stopped(view: HTMLElement, status: HTMLElement, problem: string): void 
       try {
         const now = new Date();
         const name = exportName(now);
-        downloadJson(name, { exportedAt: now.toISOString(), ...(await readAppData()) });
+        downloadJson(name, { exportedAt: now.toISOString(), ...(await readAppData(database)) });
         say(`Downloaded ${name}.`);
       } catch (error) {
         console.error(error);
@@ -100,6 +121,39 @@ function stopped(view: HTMLElement, status: HTMLElement, problem: string): void 
       }
     }, 'primary'),
     result);
+}
+
+/**
+ * Comes back once no other window runs old code (see tabs.ts). After a wait it says what to do, and lets him
+ * continue anyway, which isn't remembered. `outdated` means another message has taken the screen for good.
+ */
+function onlyNewWindows(view: HTMLElement, status: HTMLElement, outdated: () => boolean): Promise<void> {
+  const show = (...nodes: HTMLElement[]) => view.replaceChildren(el('h1', { textContent: 'Korean App' }), ...nodes);
+  return new Promise((done) => {
+    const attempt = async () => {
+      status.textContent = '';
+      // Said only if the check isn't quick, so it doesn't flash by.
+      const slow = setTimeout(() => {
+        if (!outdated()) show(el('p', { textContent: 'Finishing the update…' }));
+      }, 500);
+      const others = await waitForOthers();
+      clearTimeout(slow);
+      if (outdated()) return;
+      if (others === 'clear') return done();
+      const text = others === 'open' ? CLOSE_OTHERS : REOPEN;
+      const again = () => {
+        show(); // the buttons go at once, so a second tap can't start a second wait
+        askForWorker();
+        void attempt();
+      };
+      show(el('p', { textContent: text }), button('Try again', again, 'primary'), button('Continue anyway', () => {
+        status.textContent = '';
+        done();
+      }));
+      status.textContent = text;
+    };
+    void attempt();
+  });
 }
 
 async function start(shell: HTMLElement): Promise<void> {
@@ -120,10 +174,13 @@ async function start(shell: HTMLElement): Promise<void> {
     opening.append(el('p', { textContent: hint }));
     status.textContent = hint;
   }, 5000);
+  // Chosen before anything is opened, so an override never touches the real database.
+  const flags = readFlags(location.search);
+  const database = databaseName(flags);
   let db;
   let outdated = false; // a newer version took over, and this tab's database is closed
   try {
-    db = await openAppDb(undefined, {
+    db = await openAppDb(database, {
       onBlocked: () => fail('Close the other tabs of this app to finish updating. This page will then continue.'),
       onBlocking: () => {
         outdated = true;
@@ -132,8 +189,8 @@ async function start(shell: HTMLElement): Promise<void> {
     });
   } catch (error) {
     console.error(error);
-    if (error instanceof SafetyCopyError) stopped(view, status, "The app couldn't open or write its safety copy");
-    else if (error instanceof UpgradeError) stopped(view, status, "The app couldn't update its storage");
+    if (error instanceof SafetyCopyError) stopped(view, status, "The app couldn't open or write its safety copy", database);
+    else if (error instanceof UpgradeError) stopped(view, status, "The app couldn't update its storage", database);
     else fail("The app can't open its storage, so nothing can be saved. Use a normal Chrome window (not Incognito), then reload.");
     return;
   } finally {
@@ -147,15 +204,18 @@ async function start(shell: HTMLElement): Promise<void> {
   let notice: string | undefined; // the message on the current screen
   const units = await courseUnits();
   const decks = await flashDecks();
+  const course = await newCourse(flags);
+  // Before sync, which can bring in records of the course, or be how an old window overwrites them.
+  if (course) await onlyNewWindows(view, status, () => outdated);
   // Typing that a redraw would lose.
   let typed = false;
   view.addEventListener('input', () => { typed = true; });
 
-  const config = readConfig();
+  const config = syncConfig(flags);
   // Not once a newer version has closed this tab's database.
   const syncNow = () => { if (!outdated) void sync?.run(); };
   const sync = config && createSync({
-    db, adapter: supabaseAdapter(config), host: config.url, stateName: `${DB_NAME}-sync`,
+    db, adapter: supabaseAdapter(config), host: config.url, stateName: `${database}-sync`,
     canApply: () => !outdated && (current === 'home' || current === 'settings'),
     async changed() {
       app.askTalkId = pendingTalk(await db.getTalks(), dayKey(now()));
@@ -167,12 +227,16 @@ async function start(shell: HTMLElement): Promise<void> {
   });
 
   const voice = createVoice();
+  const audio = course || flags.practice ? await createPlayer({ db, voice }) : NO_AUDIO;
   const app: App = {
     db,
     units,
     decks,
     now,
     voice,
+    course,
+    practice: flags.practice,
+    audio,
     sync,
     askTalkId: pendingTalk(await db.getTalks(), dayKey(now())),
     announce(text) {
@@ -182,6 +246,7 @@ async function start(shell: HTMLElement): Promise<void> {
     go(name, message) {
       if (outdated) return;
       voice.stop();
+      audio.stop();
       notice = message;
       render(name, message, true);
     },
@@ -217,7 +282,10 @@ async function start(shell: HTMLElement): Promise<void> {
   });
   setInterval(checkDay, 60_000);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return voice.stop();
+    if (document.visibilityState !== 'visible') {
+      voice.stop();
+      return audio.stop();
+    }
     checkDay();
     syncNow();
   });

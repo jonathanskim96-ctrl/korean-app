@@ -5,7 +5,7 @@ import type { LessonProgress } from './course';
 import { dayKey } from './dates';
 import { lessonReward, rewardUid, spendProblem, type RewardRecord } from './fund';
 import type { LessonKind } from './lesson';
-import { planMerge, type Changes, type Data } from './merge';
+import { planMerge, unionResults, type Changes, type Data } from './merge';
 import { isActive, type Pause } from './pause';
 import { markUsed, type Card } from './schedule';
 import type { Mode, Phrase, Style } from './types';
@@ -20,6 +20,8 @@ export interface ReviewRecord {
   id?: number; uid?: string; phraseId: string; at: Date; correct: boolean; mode: Mode; answer: string;
   context?: 'review' | 'new' | 'quiz';
   confirm?: boolean; // the card was waiting to be confirmed when this was answered
+  step?: number; // new course only
+  source?: 'clip' | 'device'; // new course only: what was heard
 }
 export interface LessonRecord { id?: number; uid?: string; day: string; kind: LessonKind; minutes: number }
 export interface TalkRecord { id?: number; uid?: string; day: string; phraseId: string; used: boolean | null }
@@ -206,9 +208,24 @@ export interface HeldAnswer {
 
 function movedOn(stored: Card | undefined, at: number, held: NonNullable<HeldAnswer['card']>): boolean {
   if (!stored) return false;
-  return (stored.fsrs.last_review?.getTime() ?? 0) > at // answered since
+  return (stored.stepAt ?? -Infinity) > at // new course: stepped since
+    || (stored.fsrs.last_review?.getTime() ?? 0) > at // answered since
     || (held.confirm && !stored.confirm) // confirmed since
     || held.introduced !== !!stored.introducedAt; // introduced, or reset, since
+}
+
+/** New course: the stored card was stepped later than the one about to be written, so it has moved on. */
+const steppedLater = (stored: Card | undefined, next: Card) =>
+  stored?.stepAt !== undefined && stored.stepAt > (next.stepAt ?? -Infinity);
+
+/** New course: what a merge never takes off a card, a save doesn't either, even from an out-of-date screen. */
+function keepLearned(stored: Card | undefined, next: Card): Card {
+  if (stored?.stepAt === undefined) return next;
+  return {
+    ...next,
+    ...(stored.everLearned ? { everLearned: true } : {}),
+    ...(stored.stage === 'used' ? { stage: 'used' } : {}),
+  };
 }
 
 /** The raw database is not returned, so nothing outside can delete or edit reviews or rewards. */
@@ -265,7 +282,8 @@ export async function openAppDb(name = DB_NAME, events: TabEvents = {}) {
   const changedSince = (stored: Card, shown: Card) =>
     stored.fsrs.last_review?.getTime() !== shown.fsrs.last_review?.getTime()
     || stored.confirmed !== shown.confirmed || !!stored.confirm !== !!shown.confirm
-    || !!stored.introducedAt !== !!shown.introducedAt;
+    || !!stored.introducedAt !== !!shown.introducedAt
+    || stored.stepAt !== shown.stepAt; // new course: a step that FSRS didn't rate
 
   /** Add a day's row, or update the one with this id. Returns its id. */
   async function writeRow(tx: Tx, row: LessonRecord): Promise<number> {
@@ -291,7 +309,10 @@ export async function openAppDb(name = DB_NAME, events: TabEvents = {}) {
     if (old?.completedDay) throw new StaleLessonError('This lesson is already done.');
     // The copy being saved must have been read from what is stored now.
     if (old?.version !== progress.version) throw new StaleLessonError();
-    const saved: LessonProgress = { ...progress, version: crypto.randomUUID() };
+    // New course: a merge can add results to the stored row without changing its version.
+    const k = progress.k && old?.k
+      ? { k: { ...progress.k, results: unionResults(old.k.results, progress.k.results) } } : {};
+    const saved: LessonProgress = { ...progress, ...k, version: crypto.randomUUID() };
     queue(tx.objectStore('progress').put(saved));
     return saved;
   }
@@ -381,9 +402,10 @@ export async function openAppDb(name = DB_NAME, events: TabEvents = {}) {
         const old = (await tx.objectStore('cards').get(id)) as Card | undefined;
         const confirm = old?.confirm || shown?.confirm;
         queue(tx.objectStore('reviews').add(fresh(confirm ? { ...review, confirm: true } : review)));
-        if (old && shown && changedSince(old, shown)) result.card = old;
+        const next = old && shown && changedSince(old, shown) ? undefined : typeof card === 'function' ? card(old) : card;
+        if (!next || steppedLater(old, next)) result.card = old;
         else {
-          result.card = typeof card === 'function' ? card(old) : card;
+          result.card = keepLearned(old, next);
           queue(tx.objectStore('cards').put(result.card));
         }
         if (item) queue(tx.objectStore('items').put(stamped(item)));
@@ -414,11 +436,14 @@ export async function openAppDb(name = DB_NAME, events: TabEvents = {}) {
      * and `item` a "This sounds off". `held` is an answer that waited on screen: a review or question with a
      * uid already stored is not added again, and one given on an earlier day doesn't count today.
      * Refused with StaleLessonError if progress was saved by someone else since it was read.
+     * A card of the new course that was stepped later than `card`, or changed since `shown`, is left as it is
+     * and returned. The review and progress are still saved.
      */
     async recordLessonAnswer(
       progress: LessonProgress,
-      { review, card, ask, item, held, minutes = 0 }: {
-        review?: ReviewRecord; card?: Card; ask?: AskRecord; item?: ItemRecord; held?: HeldAnswer; minutes?: number;
+      { review, card, shown, ask, item, held, minutes = 0 }: {
+        review?: ReviewRecord; card?: Card; shown?: Card; ask?: AskRecord; item?: ItemRecord; held?: HeldAnswer;
+        minutes?: number;
       } = {},
     ): Promise<{ progress: LessonProgress; card?: Card }> {
       let saved = progress;
@@ -428,17 +453,21 @@ export async function openAppDb(name = DB_NAME, events: TabEvents = {}) {
         const cardId = held?.card?.id ?? card?.phraseId;
         const old = cardId === undefined ? undefined : (await tx.objectStore('cards').get(cardId)) as Card | undefined;
         const change = held?.card && !repeated && !movedOn(old, held.at, held.card) ? held.card : undefined;
-        saved = await writeProgress(tx, queue, change?.applied ? { ...progress, ...change.applied } : progress);
-        stored = old;
         const next = change ? change.apply(old) : card;
+        const changed = old?.stepAt !== undefined && !!shown && changedSince(old, shown);
+        const written = next && !changed && !steppedLater(old, next) ? next : undefined;
+        // What goes with the card change is saved only if the card is.
+        saved = await writeProgress(tx, queue,
+          written && change?.applied ? { ...progress, ...change.applied } : progress);
+        stored = old;
         if (review && !repeated) {
           const confirm = old?.confirm || held?.card?.confirm;
           queue(tx.objectStore('reviews').add(
             { ...fresh(confirm ? { ...review, confirm: true } : review), ...(review.uid ? { uid: review.uid } : {}) }));
         }
-        if (next) {
-          stored = next;
-          queue(tx.objectStore('cards').put(next));
+        if (written) {
+          stored = keepLearned(old, written);
+          queue(tx.objectStore('cards').put(stored));
         }
         if (ask && !repeated) {
           queue(tx.objectStore('asks').add({ ...fresh(ask), ...(ask.uid ? { uid: ask.uid } : {}) }));
@@ -582,7 +611,10 @@ export async function openAppDb(name = DB_NAME, events: TabEvents = {}) {
       await atomic(['checkState', 'cards'], async (tx, queue) => {
         const old = (await tx.objectStore('checkState').get('check')) as CheckState | undefined;
         if (old?.finished) throw new Error('The starting check is finished and locked.');
-        for (const c of cards) queue(tx.objectStore('cards').put(c));
+        for (const c of cards) {
+          const stored = (await tx.objectStore('cards').get(c.phraseId)) as Card | undefined;
+          if (!steppedLater(stored, c)) queue(tx.objectStore('cards').put(keepLearned(stored, c)));
+        }
         queue(tx.objectStore('checkState').put(state));
       });
     },

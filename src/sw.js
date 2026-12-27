@@ -6,6 +6,7 @@ const HASHES = new Map(Object.entries(__FILES__).map(([file, hash]) => [new URL(
 const FILES = [...HASHES.keys()];
 const PAGE = new URL('index.html', SCOPE).href;
 const PAGE_TIMEOUT_MS = 3000;
+const PING_TIMEOUT_MS = 4000;
 
 const sha256 = async (bytes) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
   .map((byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -28,13 +29,66 @@ self.addEventListener('install', (event) => {
   })());
 });
 
+// A window of this app, and not of anything else at the same address.
+const isApp = (address) => {
+  const url = new URL(address);
+  const path = url.origin + url.pathname;
+  return path === SCOPE || path === PAGE;
+};
+
+const answers = (client) => new Promise((done) => {
+  const { port1, port2 } = new MessageChannel();
+  const timer = setTimeout(() => done(false), PING_TIMEOUT_MS);
+  port1.onmessage = () => {
+    clearTimeout(timer);
+    done(true);
+  };
+  client.postMessage({ type: 'kapp-ping' }, [port2]);
+});
+
+// The ids of the windows that hold this lock (see tabs.ts). None where there are no Web Locks.
+const LOCK = 'kapp-window|';
+async function lockHolders() {
+  try {
+    const { held } = await self.navigator.locks.query();
+    return new Set(held.filter(({ name }) => name.startsWith(LOCK)).map(({ name }) => name.slice(LOCK.length)));
+  } catch {
+    return new Set();
+  }
+}
+
+// The app's windows that run an older version, which could overwrite newer records (see merge.ts). A window
+// of this version or later holds its lock, even while frozen or busy. One that holds none has to answer.
+async function oldWindows(except) {
+  const windows = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+    .filter((client) => client.id !== except && isApp(client.url));
+  const held = await lockHolders();
+  const current = await Promise.all(windows.map((client) => held.has(client.id) || answers(client)));
+  return windows.filter((client, i) => !current[i]);
+}
+
 // Only this app's own older file caches are removed. Saved progress is not in a cache.
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const old = (await caches.keys()).filter((name) => name.startsWith(PREFIX) && name !== CACHE);
     await Promise.all(old.map((name) => caches.delete(name)));
     await self.clients.claim();
+    // Old windows are reloaded, once for each new version, and this version's are left alone. Reloading an
+    // old window once at the update that brought this in is accepted, with the new course on or off, even
+    // though something half typed there is lost. Never await the reload: a window can't load until this
+    // activation is over, so it would never finish.
+    for (const client of await oldWindows()) client.navigate(client.url).catch(() => {});
   })());
+});
+
+self.addEventListener('message', (event) => {
+  const port = event.ports[0];
+  if (!port) return;
+  // A window asks for its own id, to name its lock.
+  if (event.data?.type === 'kapp-hello') port.postMessage(event.source.id);
+  else if (event.data?.type === 'kapp-windows') {
+    event.waitUntil(oldWindows(event.source?.id).then((old) => port.postMessage(old.length)));
+  }
 });
 
 const cached = (url) => caches.match(url, { cacheName: CACHE, ignoreVary: true });

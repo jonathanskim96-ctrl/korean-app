@@ -64,6 +64,10 @@ describe('the publishing workflow', () => {
     expect(workflow).not.toContain('contents: write');
   });
 
+  it('publishes the new course', () => {
+    expect(workflow).not.toContain('VITE_COURSE');
+  });
+
   it('uses the current action releases', () => {
     expect([...workflow.matchAll(/uses: (\S+)/g)].map((m) => m[1])).toEqual([
       'actions/checkout@v7', 'actions/setup-node@v7', 'actions/upload-pages-artifact@v5', 'actions/deploy-pages@v5',

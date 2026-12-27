@@ -1,3 +1,4 @@
+import { canRead, readTaught } from '../course2/taught';
 import type { FixRecord } from '../db';
 import { normalize } from '../judge';
 import { createFixCard } from '../schedule';
@@ -7,7 +8,7 @@ import { button, el, field, koreanInput, loadItems, once, STYLE_NAMES, tappable,
 /** A Fix list card is a sentence, so Neutral is not offered. */
 export const FIX_STYLES: Style[] = ['C', 'P', 'H'];
 
-/** From section 5 of the plan, word for word. It is only shown, for the user to pass on: nothing is sent. */
+/** The same words as tests/data/share-note.md. It is only shown, for the user to pass on: nothing is sent. */
 function shareNote(): Node[] {
   const point = (lead: string, ...rest: (Node | string)[]) => el('li', {}, el('strong', { textContent: lead }), ' ', ...rest);
   const note = el('div', { className: 'card', id: 'share-note', hidden: true },
@@ -66,7 +67,11 @@ export const fixesScreen = async (app: App, root: HTMLElement, fromLesson = fals
       } }, createFixCard(id, now));
     }
     if (!await trySave(app, saveFix, write)) return;
-    app.go(self, fix.phraseId ? 'Saved. It comes up for review tomorrow.' : 'Saved as a reminder.');
+    // In the new course a card waits until all of its letters have been taught.
+    const waits = !!app.course && !!fix.phraseId && !canRead(fix.better, await readTaught(db, app.course));
+    app.go(self, !fix.phraseId ? 'Saved as a reminder.'
+      : waits ? "Saved. It comes up for review once you've learned all of its letters."
+        : 'Saved. It comes up for review tomorrow.');
   });
 
   const saveFix: HTMLButtonElement = button('Save', save, 'primary');
@@ -87,7 +92,9 @@ export const fixesScreen = async (app: App, root: HTMLElement, fromLesson = fals
     button('Home', () => app.go('home')),
     ...shareNote());
 
-  const asks = (await db.getAsks()).filter((a) => a.status === 'open' && !items.hidden.has(a.phraseId));
+  // The new course leaves out questions about the old one's phrases, so they get no heading either.
+  const asks = (await db.getAsks()).filter((a) => a.status === 'open' && !items.hidden.has(a.phraseId)
+    && (!app.course || items.byId.has(a.phraseId)));
   if (asks.length) root.append(el('h2', { textContent: 'Ask her about these' }));
   for (const ask of asks) {
     const phrase = items.byId.get(ask.phraseId);

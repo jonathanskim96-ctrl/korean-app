@@ -1,5 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
+// The old course's tests need the old course, in the dev server and in the builds they make. The new
+// course's tests switch it on themselves.
+process.env.VITE_COURSE = 'old';
+
 // A separate port and a fresh browser profile, so real progress is never touched.
 const exe = process.env.PW_CHROME;
 // Set PW_PORT to run two checkouts at once. 5317 is the real app, so it is refused.

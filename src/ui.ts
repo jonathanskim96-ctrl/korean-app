@@ -1,5 +1,7 @@
 import type { Unit } from './content/types';
 import { unitPhrases } from './course';
+import type { Audio } from './course2/audio/types';
+import type { Curriculum, Item } from './course2/types';
 import type { AppDb, ItemRecord } from './db';
 import type { Deck } from './flashcards/types';
 import { PHRASES } from './data/phrases';
@@ -9,7 +11,9 @@ import type { Voice } from './voice';
 
 export type ScreenName =
   | 'home' | 'check' | 'review' | 'review-short' | 'lesson' | 'line' | 'fixes' | 'lesson-fixes' | 'fund' | 'settings'
-  | 'signin' | 'map' | 'season' | 'flashcards';
+  | 'signin' | 'map' | 'season' | 'flashcards'
+  // The new course.
+  | 'k-start' | 'k-lesson' | 'k-review' | 'k-review-short' | 'k-where' | 'k-practice';
 
 export interface App {
   db: AppDb;
@@ -17,6 +21,9 @@ export interface App {
   decks: readonly Deck[]; // flashcards, apart from the course
   now: () => Date;
   voice: Voice;
+  course: Curriculum | null; // the new course, or null while it is switched off
+  practice: boolean; // letter practice is switched on
+  audio: Audio; // silent unless one of those two is on
   /** Null unless the build was given a server, and then nothing about sync is shown. */
   sync: Sync | null;
   go: (screen: ScreenName, message?: string) => void;
@@ -183,11 +190,27 @@ export function playButton(app: Pick<App, 'voice'>, text: string): HTMLButtonEle
   return play;
 }
 
-/** Built-ins, the course's words and phrases, and Fix list cards, plus the user's changes to them. */
-export async function loadItems({ db, units }: Pick<App, 'db' | 'units'>) {
+/** For while the new course and letter practice are off. */
+export const NO_AUDIO: Audio = {
+  source: () => null, play: async () => 'unavailable', flag: async () => {}, stop: () => {},
+};
+
+/** A new course item as a phrase. Its group only has to differ from 0, which means a Fix list card. */
+const coursePhrase = (item: Item): Phrase => ({
+  id: item.id, group: 1, pattern: item.kind === 'sentence' ? item.pattern : item.kind,
+  korean: item.korean, cue: item.english, style: item.politeness, level: item.level, source: item.source,
+  status: item.status, accepted: item.accepted, wrongStyle: [], kind: item.kind === 'sentence' ? 'phrase' : 'word',
+});
+
+/**
+ * Built-ins, the course's words and phrases, and Fix list cards, plus the user's changes to them. While the
+ * new course is on, its items take the place of the built-ins and the old course.
+ */
+export async function loadItems({ db, units, course }: Pick<App, 'db' | 'units'> & Partial<Pick<App, 'course'>>) {
   const items = await db.getItems();
   const records = new Map<string, ItemRecord>(items.map((i) => [i.id, i]));
-  const all: Phrase[] = [...PHRASES, ...unitPhrases(units), ...items.flatMap((i) => (i.phrase ? [i.phrase] : []))];
+  const taught = course ? course.items.map(coursePhrase) : [...PHRASES, ...unitPhrases(units)];
+  const all: Phrase[] = [...taught, ...items.flatMap((i) => (i.phrase ? [i.phrase] : []))];
   return {
     all,
     byId: new Map(all.map((p) => [p.id, p])),

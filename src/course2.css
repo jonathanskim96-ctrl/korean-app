@@ -1,0 +1,41 @@
+/* The new course's lesson and review screens. One thing to do on each, and the main button always in reach. */
+.k h1 { font-size: 1.25rem; margin: 8px 0; }
+.k-top { display: flex; align-items: center; gap: 8px; }
+.k-top > p { flex: 1; margin: 0; font-size: .9rem; }
+.k-top > button { width: auto; margin: 0; }
+.k > progress { display: block; width: 100%; height: 6px; margin-top: 6px; accent-color: var(--accent); }
+/* The bar at the bottom stays on screen while a long page scrolls under it. */
+.k-actions { position: sticky; bottom: 0; background: var(--bg); padding: 2px 0; }
+.k-actions.k-loose { position: static; }
+.k-actions .row { display: flex; gap: 8px; }
+.k-page { margin: 8px 0; }
+.k-page p { margin: 8px 0; }
+.k p.k-big, .k-answer p.k-big { font-size: 2.5rem; line-height: 1.3; text-align: center; margin: 4px 0; }
+.k p.k-meaning.k-big { font-size: 1.6rem; }
+.k-meaning { margin: 4px 0; text-align: center; }
+.k-answer { text-align: center; margin: 8px 0; }
+button.k-play { min-height: 64px; font-size: 1.25rem; font-weight: 600; border: 2px solid var(--accent); }
+.k-note { margin: 0 0 4px; font-size: .8rem; text-align: center; }
+.k-note.notice { font-size: 1rem; }
+.k-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.k-choices.k-long { grid-template-columns: 1fr; }
+.k-choices > button { margin: 0; min-height: 72px; }
+.k-choices > button.ko { font-size: 2rem; }
+.k-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.k-chips > button { width: auto; min-width: 72px; margin: 0; font-size: 1.25rem; }
+button.k-quiet { background: transparent; border-color: transparent; color: var(--soft); text-decoration: underline; }
+.k-off > p { margin: 6px 0; }
+/* The keyboard, kept short enough for a 360 x 640 screen. */
+.k .kb { margin: 4px 0; }
+.k .kb-text { min-height: 56px; padding: 2px 12px; font-size: 2rem; }
+.k .kb-keys { margin-top: 4px; }
+.k .kb-row { margin-bottom: 4px; }
+.k .built-text { min-height: 56px; padding: 2px 12px; font-size: 2rem; }
+.k [hidden] { display: none; }
+/* One short line over the next question of a check, so it takes little room. */
+.k p.k-saved { margin: 2px 0 0; font-size: .85rem; line-height: 1.3; }
+.k-misses { list-style: none; margin: 0; padding: 0; }
+.k-misses .card { padding: 10px 12px; margin: 8px 0; }
+.k-miss-row { display: flex; align-items: center; gap: 8px; }
+.k-miss-row > div { flex: 1; min-width: 0; }
+.k-miss-row > button { width: auto; margin: 0; }

@@ -1,6 +1,7 @@
 import { lessonUid, STEP_ORDER } from './course';
 import { PHRASES } from './data/phrases';
 import { FLASH_AT_MAX, SCHEMA_VERSION, STORES, type Store } from './db';
+import { SOUND_SETS } from './hangul/sounds';
 import { RULES, type Data, type Row } from './merge';
 
 /** Reads an export file and checks all of it before anything is written. */
@@ -75,6 +76,18 @@ const fsrs = shape({
 });
 const pause = shape({ id: word, start: day, end: optional(day), updatedAt: num });
 const flashMark = shape({ got: bool, at: (v) => amount(v) && (v as number) <= FLASH_AT_MAX });
+// The new course's records. Its fields are optional on old records, and ids this build doesn't have are kept.
+const step = oneOf(1, 2, 3, 4, 5);
+const soundSet = oneOf(...Object.keys(SOUND_SETS));
+const result = shape({
+  id: word, lessonId: word, day, outcome: oneOf('passed', 'failed', 'sounds', 'waiting'), right: list(word),
+  missed: list(word), sets: list(soundSet),
+});
+const courseRow = shape({
+  lessonId: word, type: oneOf('lesson', 'practice', 'check'), queue: list(word), done: list(word),
+  answers: list(shape({ key: word, ok: bool, typed: str, set: optional(soundSet) })), results: list(result),
+  disputeUsed: optional(oneOf(true)), setAside: list(word),
+});
 /** Pauses with their own ids, none ending before it starts. */
 const pauses: Check = (v) => Array.isArray(v)
   && v.every((p) => pause(p) && ((p as Obj).end === undefined || ((p as Obj).end as string) >= ((p as Obj).start as string)))
@@ -85,6 +98,7 @@ const settingValues: Record<string, Check> = {
   // Flashcard marks, keyed "<wordId>:<ke|ek>". Word ids this build doesn't have are kept.
   flashcards: (v) => isObj(v) && Object.entries(v).every(([key, mark]) => /^.+:(ke|ek)$/.test(key) && flashMark(mark)),
   skipDays: (v) => count(v) && (v as number) <= 7,
+  course: shape({ started: day }),
 };
 
 /** Every store needs a check, or this fails to type check. */
@@ -96,12 +110,15 @@ const VALID: Record<Store, (row: Obj) => boolean> = {
     && (r.phrase === undefined || ((r.id as string).startsWith('fix-') && phrase(r.phrase) && (r.phrase as Obj).id === r.id)),
   cards: (r) => shape({
     phraseId: word, stage: oneOf('new', 'understand', 'recall', 'used'), mode, tileStreak: count, confirmed: bool,
-    confirm: optional(bool),
+    confirm: optional(bool), step: optional(step), half: optional(oneOf(true)),
+    stepAt: optional((v) => amount(v) && (v as number) <= FLASH_AT_MAX), lastPass: optional(day),
+    everLearned: optional(oneOf(true)),
   })(r) && revive(r, 'introducedAt', 'nullable') && fsrs(r.fsrs)
     && revive(r.fsrs as Obj, 'due') && revive(r.fsrs as Obj, 'last_review', 'optional'),
   reviews: (r) => shape({
     ...ids, phraseId: word, correct: bool, mode, answer: str,
-    context: optional(oneOf('review', 'new', 'quiz')), confirm: optional(bool),
+    context: optional(oneOf('review', 'new', 'quiz')), confirm: optional(bool), step: optional(step),
+    source: optional(oneOf('clip', 'device')),
   })(r) && revive(r, 'at'),
   lessons: (r) => shape({ ...ids, day, kind: oneOf('full', 'short'), minutes: num })(r) && identified(r),
   talks: (r) => shape({ ...ids, day, phraseId: word, used: orNull(bool) })(r) && identified(r),
@@ -129,6 +146,7 @@ const VALID: Record<Store, (row: Obj) => boolean> = {
       uid: word, id: word, answer: str, correct: optional(bool), mode, at: num, confirm: bool, introduced: bool,
     })), exampleFor: optional(word),
     disputed: optional(list(word)), quizMissed: optional(list(word)), version: optional(word), introPages: optional(count), ruleSeen: optional(bool),
+    k: optional(courseRow),
   })(r) && r.uid === lessonUid(r.unit as number, r.lesson as 1) && revive(r, 'updatedAt'),
   rewards: (r) => shape({
     uid: word, day, kind: oneOf('earned', 'spent'), cents: (v) => count(v) && (v as number) > 0, note: optional(str),

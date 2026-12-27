@@ -3,6 +3,7 @@ import { LESSONS, position, SEASON, untaught } from '../course';
 import { addDays, dayKey } from '../dates';
 import { activePause, type Pause } from '../pause';
 import { button, el, field, loadItems, once, tappable, trySave, withKorean, type App, type Screen } from '../ui';
+import { kHomeScreen } from './k/home';
 import { HIDDEN } from './reading';
 import { linesUsed, weekView, type DayStatus } from '../week';
 
@@ -62,6 +63,7 @@ async function courseButtons(app: App, pauses: readonly Pause[], waiting: boolea
 }
 
 export const homeScreen: Screen = async (app, root) => {
+  if (app.course) return kHomeScreen(app, root);
   const { db } = app;
   const title = el('h1', { tabIndex: -1, textContent: 'Korean App' });
   const moment = await db.getSetting<string>('moment');
@@ -152,6 +154,7 @@ export const homeScreen: Screen = async (app, root) => {
   if ((check?.finished && app.units.length) || (await db.getRewards()).length) {
     root.append(button('Coffee fund', () => app.go('fund')));
   }
+  if (app.practice) root.append(button('Letter practice', () => app.go('k-practice')));
   root.append(button('Flashcards', () => app.go('flashcards')),
     button('Fix list', () => app.go('fixes')), button('Level map', () => app.go('map')),
     button('Settings', () => app.go('settings')));

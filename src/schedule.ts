@@ -16,6 +16,12 @@ export interface Card {
   introducedAt: Date | null; // null until it has entered review
   confirm?: boolean; // marked "I can say it" in the skip-ahead check, and not yet typed correctly
   fsrs: FsrsCard;
+  // Set only by the new course (src/course2).
+  step?: 1 | 2 | 3 | 4 | 5;
+  half?: true;
+  stepAt?: number;
+  lastPass?: string;
+  everLearned?: true;
 }
 
 // Short-term (minute) steps are off, so every interval is in whole days.

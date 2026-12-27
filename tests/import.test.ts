@@ -311,6 +311,48 @@ describe('the safety copy for a new release', () => {
   });
 });
 
+describe('the safety copy before the new course', () => {
+  /** An app with data, whose last safety copy is from the build before the switch. */
+  async function fromBuild2() {
+    const name = fresh();
+    const first = await openAppDb(name);
+    await first.mergeIn(fixture());
+    const before = stable((await first.exportAll()).stores);
+    first.close();
+    await saveSafetyCopy(`${name}-backup`,
+      { takenAt: '2027-01-01T00:00:00.000Z', schemaVersion: 2, stores: fixture(), build: 2 });
+    expect(await copies(name)).toBe(1);
+    return { name, before };
+  }
+
+  it('is one new copy of the data as it was, and reopening adds none', async () => {
+    const { name, before } = await fromBuild2();
+    (await openAppDb(name)).close();
+    expect(await copies(name)).toBe(2);
+    const last = (await lastSafetyCopy(`${name}-backup`))!;
+    expect([SAFETY_BUILD, last.build]).toEqual([3, 3]);
+    expect(stable(last.stores)).toBe(before);
+    (await openAppDb(name)).close();
+    expect(await copies(name)).toBe(2);
+  });
+
+  it('stops the app, with nothing written, if it cannot be saved', async () => {
+    const { name, before } = await fromBuild2();
+    const { add } = IDBObjectStore.prototype;
+    vi.spyOn(IDBObjectStore.prototype, 'add').mockImplementation(function (this: IDBObjectStore, ...args) {
+      if (this.name === 'copies') throw new DOMException('forced', 'QuotaExceededError');
+      return add.apply(this, args);
+    });
+    try {
+      await expect(openAppDb(name)).rejects.toBeInstanceOf(SafetyCopyError);
+      expect(stable((await readAppData(name)).stores)).toBe(before);
+      expect(await copies(name)).toBe(1);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
+
 describe('a last safety copy that cannot be read', () => {
   /** Data, one old copy, and reads of the last copy that fail until a newer one is added. */
   async function unreadable(refuseNew = false) {

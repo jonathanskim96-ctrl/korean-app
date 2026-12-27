@@ -1,6 +1,7 @@
 import type { AskRecord, FixRecord, FlashMarks, ItemRecord, LessonRecord, ReviewRecord, SettingRecord, Store, TalkRecord } from './db';
 import type { CheckState } from './check';
 import { STEP_ORDER, type LessonProgress } from './course';
+import type { CourseSetting, Result } from './course2/types';
 import type { RewardRecord } from './fund';
 import type { Pause } from './pause';
 import type { Card } from './schedule';
@@ -44,14 +45,77 @@ function pick<T>(a: T, b: T, ...ranks: ((x: T) => number)[]): T {
 
 const STAGE_RANK = { new: 0, understand: 1, recall: 2, used: 3 };
 
-/** The card reviewed last wins whole. 'used' comes from a talk, not a review, so it is always kept. */
+const lastReview = (c: Card) => c.fsrs.last_review?.getTime() ?? -Infinity;
+
+/*
+ * Two limits of the new course's merge rules, both accepted:
+ * - A version from before the course doesn't know `stepAt` or `results`. Where its own rules tie (two steps
+ *   on one day), it can put its older card or progress row back on the server. A newer device that has the
+ *   later one keeps it and sends it again, but one that syncs in between gets the older copy until then.
+ *   On the SAME device it is worse: an old tab shares the storage, so when it syncs it can write an older
+ *   copy over newer work that was never sent, and that work is gone for good. The guard against this is in
+ *   sw.js and tabs.ts: windows that run old code (they hold no lock and answer no ping) are reloaded once,
+ *   and the app waits for them before the course starts or opens. The learner can still continue anyway,
+ *   so the guard makes this unlikely, not impossible.
+ * - A card with `stepAt` beats one without, even one reviewed later. Only a Fix list card reviewed the old
+ *   way on another device can be in both states. Its review is kept, but not that review's scheduling.
+ */
+
+/**
+ * A card with the new course's steps beats one without, and the one stepped later wins whole. The stage
+ * and `everLearned` are left out until last, because merging can add them, and the order of merges must
+ * not change the winner.
+ */
+function laterStep(a: Card, b: Card): Card {
+  const core = ({ stage: _stage, everLearned: _ever, ...rest }: Card) => rest as Card;
+  const x = core(a);
+  const y = core(b);
+  const ranks = [
+    (c: Card) => c.stepAt ?? -Infinity, lastReview, (c: Card) => c.fsrs.reps, (c: Card) => (c.introducedAt ? 1 : 0),
+  ];
+  if (stable(x) === stable(y)) return STAGE_RANK[a.stage] >= STAGE_RANK[b.stage] ? a : b;
+  return pick(x, y, ...ranks) === x ? a : b;
+}
+
+/**
+ * The card reviewed last wins whole, or for the new course the card stepped last. 'used' comes from a talk,
+ * not a review, so it is always kept, and so is `everLearned`.
+ */
 function mergeCard(a: Card, b: Card): Card {
-  const winner = pick(a, b,
-    (c) => c.fsrs.last_review?.getTime() ?? -Infinity, (c) => c.fsrs.reps, (c) => STAGE_RANK[c.stage],
+  let winner = a.stepAt !== undefined || b.stepAt !== undefined ? laterStep(a, b) : pick(a, b,
+    lastReview, (c) => c.fsrs.reps, (c) => STAGE_RANK[c.stage],
     // Introducing without a rating ("Mine may be right") changes none of the above.
     (c) => (c.introducedAt ? 1 : 0));
+  if ((a.everLearned || b.everLearned) && !winner.everLearned) winner = { ...winner, everLearned: true };
   return a.stage === 'used' || b.stage === 'used' ? { ...winner, stage: 'used' } : winner;
 }
+
+/** Every result once, by id, in id order. Two different ones under one id are settled the same way anywhere. */
+export function unionResults(...lists: Result[][]): Result[] {
+  const byId = new Map<string, Result>();
+  for (const r of lists.flat()) {
+    const old = byId.get(r.id);
+    if (!old || stable(r) > stable(old)) byId.set(r.id, r);
+  }
+  return [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
+const progressRanks: ((p: LessonProgress) => number)[] = [
+  (p) => (p.completedDay ? 1 : 0), (p) => STEP_ORDER.indexOf(p.step), (p) => p.updatedAt.getTime(),
+];
+
+/** New-course rows (with `k`) keep every result from both, whichever row wins. */
+function mergeProgress(a: LessonProgress, b: LessonProgress): LessonProgress {
+  if (!a.k && !b.k) return pick(a, b, ...progressRanks);
+  // The results are left out of the comparison, as merging adds to them.
+  const bareResults = (p: LessonProgress) => (p.k ? { ...p, k: { ...p.k, results: [] } } : p);
+  const x = bareResults(a);
+  const winner = pick(x, bareResults(b), (p) => (p.k ? 1 : 0), ...progressRanks) === x ? a : b;
+  return { ...winner, k: { ...winner.k!, results: unionResults(a.k?.results ?? [], b.k?.results ?? []) } };
+}
+
+/** The order of results doesn't count as a difference. */
+const progressShape = (p: LessonProgress) => (p.k ? { ...p, k: { ...p.k, results: unionResults(p.k.results) } } : p);
 
 const stamp = (r: { updatedAt?: number }) => r.updatedAt ?? -Infinity;
 
@@ -107,6 +171,14 @@ function mergeSetting(local: SettingRecord, other: SettingRecord): SettingRecord
       const updatedAt = Math.max(stamp(local), stamp(other));
       return { key: 'flashcards', value: Object.fromEntries(marks), ...(Number.isFinite(updatedAt) ? { updatedAt } : {}) };
     }
+    case 'course': {
+      // The earliest start.
+      const started = (s: SettingRecord) => (s.value as CourseSetting).started;
+      const value = [local, other]
+        .sort((a, b) => started(a).localeCompare(started(b)) || stable(a.value).localeCompare(stable(b.value)))[0]!.value;
+      const updatedAt = Math.max(stamp(local), stamp(other));
+      return { key: 'course', value, ...(Number.isFinite(updatedAt) ? { updatedAt } : {}) };
+    }
     case 'skipDays':
       return local.updatedAt === undefined && other.updatedAt === undefined ? local : pick(local, other, stamp);
     default: // lastExport belongs to this device.
@@ -148,11 +220,7 @@ export const RULES: Record<Store, Rule> = {
     join: (a, b) => pick(a, b, (x) => answered[x.status]),
   }),
   cards: rule<Card>({ key: (c) => c.phraseId, join: mergeCard }),
-  progress: rule<LessonProgress>({
-    key: (p) => p.uid,
-    join: (a, b) => pick(a, b,
-      (p) => (p.completedDay ? 1 : 0), (p) => STEP_ORDER.indexOf(p.step), (p) => p.updatedAt.getTime()),
-  }),
+  progress: rule<LessonProgress>({ key: (p) => p.uid, join: mergeProgress, shape: progressShape }),
   // Money rows are only ever added. The one already here is never changed, so two offline devices that
   // paid the same lesson each keep their own row.
   rewards: rule<RewardRecord>({ key: (r) => r.uid, join: keepLocal }),

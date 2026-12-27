@@ -1,3 +1,5 @@
+import { audioFlagId } from '../course2/audio/manifest';
+import { databaseName, readFlags } from '../course2/flag';
 import { addDays, dayKey } from '../dates';
 import { STORES, type MergeSummary, type Store } from '../db';
 import { downloadJson, exportData } from '../export';
@@ -8,6 +10,8 @@ import { pendingTalk } from '../newday';
 import { activePause } from '../pause';
 import { SafetyCopyError } from '../backup';
 import { button, el, field, korean, loadItems, once, trySave, withKorean, type Screen } from '../ui';
+import { phoneKeyboard, phoneKeyboardOffered } from './k/exercise';
+import { courseTexts } from './k/texts';
 import { textLabels } from './reading';
 
 const NAMES: Record<Store, string> = {
@@ -77,12 +81,31 @@ export const settingsScreen: Screen = async (app, root) => {
     if (await trySave(app, saveSettings, () => db.putSettings(values))) app.go('settings', 'Saved.');
   }), 'primary');
 
+  /** From the lesson that brings it in, the phone's keyboard can take the app's place. */
+  async function keyboardSection(): Promise<Node[]> {
+    if (!app.course || !phoneKeyboardOffered(app.course, await db.getProgress())) return [];
+    const name = databaseName(readFlags(location.search));
+    const label = () => `Use your phone's keyboard: ${phoneKeyboard.get(name) ? 'On' : 'Off'}`;
+    const toggle: HTMLButtonElement = button(label(), () => {
+      const on = !phoneKeyboard.get(name);
+      if (!phoneKeyboard.set(name, on)) return app.announce("That didn't save. Nothing was changed.");
+      toggle.textContent = label();
+      toggle.setAttribute('aria-pressed', String(on));
+      app.announce(label());
+    });
+    toggle.setAttribute('aria-pressed', String(phoneKeyboard.get(name)));
+    return [el('h2', { textContent: 'Keyboard' }),
+      el('p', { textContent: "In lessons, type with your phone's Korean keyboard instead of the app's. This device only." }),
+      toggle];
+  }
+
   root.append(
     el('h1', { tabIndex: -1, textContent: 'Settings' }),
     field('moment', 'Your usual moment', moment),
     field('skips', 'Skip days a week', skips),
     saveSettings,
     ...pauseSection(activePause(await db.getPauses(), dayKey(app.now()))),
+    ...await keyboardSection(),
     el('h2', { textContent: 'Hidden' }));
 
   const showAgain = (id: string, message: string) => {
@@ -93,16 +116,21 @@ export const settingsScreen: Screen = async (app, root) => {
     return again;
   };
   const labels = textLabels(app.units);
+  // The new course's items come first. What was hidden before it stays listed, so it can still be shown again.
+  const older = app.course ? await loadItems({ db, units: app.units }) : undefined;
+  // A letter has no English, so its hint names it.
+  const hints = new Map((app.course?.items ?? []).flatMap((i) => (i.kind === 'letter' ? [[i.id, i.hint] as const] : [])));
   // Words hidden in flashcards have ids of their own.
   const flash = new Map(resolveDecks(app.decks, app.units).flatMap((d) => d.cards).map((c) => [hideId(c.id), c]));
   // Ids this build doesn't know are left out.
   const hidden = [...items.hidden].flatMap((id) => {
-    const phrase = items.byId.get(id);
+    const phrase = items.byId.get(id) ?? older?.byId.get(id);
     const label = labels.get(id);
     const word = flash.get(id);
     if (phrase) {
       return el('div', { className: 'card' }, korean(phrase.korean),
-        el('p', { className: 'soft' }, ...withKorean(phrase.cue)), showAgain(id, 'That phrase will show again.'));
+        el('p', { className: 'soft' }, ...withKorean(phrase.cue || (hints.get(id) ?? ''))),
+        showAgain(id, 'That phrase will show again.'));
     }
     if (word) {
       return el('div', { className: 'card' }, korean(word.korean),
@@ -113,6 +141,19 @@ export const settingsScreen: Screen = async (app, root) => {
     }
     return [];
   });
+  // Flagged audio. Its id holds only a hash of the text, so each course text's id is worked out to name it.
+  const flagged = new Set([...items.hidden].filter((id) => id.startsWith('audio:')));
+  if (app.course && flagged.size) {
+    const texts = [...courseTexts(app.course), ...items.all.map((p) => p.korean)];
+    const named = new Map(texts.flatMap((text) => (['device', 'clip'] as const)
+      .map((source) => [audioFlagId(source, text), text] as const)));
+    for (const id of flagged) {
+      const text = named.get(id);
+      hidden.push(el('div', { className: 'card' }, text ? korean(text) : el('p', { textContent: 'A sound' }),
+        el('p', { className: 'soft', textContent: `Flagged audio (${id.startsWith('audio:clip:') ? 'computer' : 'phone'} voice)` }),
+        showAgain(id, 'That audio will play again.')));
+    }
+  }
   root.append(...(hidden.length ? hidden : [el('p', { className: 'soft', textContent: 'None.' })]));
 
   /** Show what a file would change, and wait for a yes. */

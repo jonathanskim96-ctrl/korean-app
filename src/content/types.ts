@@ -44,7 +44,7 @@ export interface Unit {
   theme: string;
   mainPattern: string;
   pattern: Explanation;
-  basic: Explanation | null;   // null for units 5-9 (section 6 says None)
+  basic: Explanation | null;   // null for units 5-9, which have none
   items: UnitItem[];           // at most 5 per lesson x 4 lessons = 20; none in lesson 5
   readings: [Reading, Reading, Reading, Reading, Reading];
   soundRule: SoundRule | null; // set on units 1, 3, 5, 7, 9
