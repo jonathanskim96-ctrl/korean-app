@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -16,6 +16,9 @@ let buildA = '';
 let buildB = '';
 /** Like A, but with sync configured against an address that can't exist. */
 let buildSync = '';
+/** Like the live app before this update: an empty list of clips, kept by its worker under the plain address. */
+let buildLive = '';
+let buildNew = '';
 const HOST = 'https://example.invalid';
 
 /** Build B differs from A in the page title and in the script. */
@@ -27,11 +30,34 @@ const markB: Plugin = {
   },
 };
 
+const liveLike = (outDir: string): Plugin[] => [{
+  name: 'live-like',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.replaceAll('\\', '/').endsWith('/src/course2/audio/manifest.ts')) return;
+    return code.replace(/manifest\.json\?v=\$\{[^}]*\}/, 'manifest.json');
+  },
+  writeBundle: { order: 'pre', sequential: true, handler: () => writeFileSync(join(outDir, 'audio/manifest.json'), '{"version":1,"clips":{}}') },
+}, {
+  // After the worker's list of files is written, so it lists only what the live app's did.
+  name: 'live-like-worker',
+  writeBundle: {
+    order: 'post',
+    sequential: true,
+    handler() {
+      const file = join(outDir, 'sw.js');
+      writeFileSync(file, readFileSync(file, 'utf8').replace(/,"audio\/manifest\.json\?v=[^"]*":"[0-9a-f]*"/, ''));
+    },
+  },
+}];
+
 test.beforeAll(async () => {
   temp = await mkdtemp(join(tmpdir(), 'korean-app-pwa-'));
   buildA = join(temp, 'a');
   buildB = join(temp, 'b');
   buildSync = join(temp, 'sync');
+  buildLive = join(temp, 'live');
+  buildNew = join(temp, 'new');
   // build() sets NODE_ENV, which would turn a later dev server in this process into a production one.
   const nodeEnv = process.env.NODE_ENV;
   // The settings are given here, so a .env.local file can't change what is tested.
@@ -42,6 +68,13 @@ test.beforeAll(async () => {
     process.env.VITE_SUPABASE_ANON_KEY = key;
     await build({ logLevel: 'error', plugins: [...plugins], build: { outDir, emptyOutDir: true } });
   }
+  const course = process.env.VITE_COURSE;
+  delete process.env.VITE_COURSE;
+  process.env.VITE_SUPABASE_URL = process.env.VITE_SUPABASE_ANON_KEY = '';
+  process.env.NODE_ENV = 'production';
+  await build({ logLevel: 'error', plugins: liveLike(buildLive), build: { outDir: buildLive, emptyOutDir: true } });
+  await build({ logLevel: 'error', build: { outDir: buildNew, emptyOutDir: true } });
+  if (course !== undefined) process.env.VITE_COURSE = course;
   delete process.env.VITE_SUPABASE_URL;
   delete process.env.VITE_SUPABASE_ANON_KEY;
   if (nodeEnv === undefined) delete process.env.NODE_ENV;
@@ -511,5 +544,54 @@ test('flashcards work in airplane mode, and the marks survive a reload', async (
   await page.reload();
   await expect(btn(page, 'Flashcards')).toBeVisible();
   expect(await marks()).toBe(saved);
+  await site.close();
+});
+
+test("the first open after an update doesn't get the old, empty list of clips", async ({ page, context }) => {
+  const site = await serve('/korean-app/');
+  const clips = (json: unknown) => Object.keys((json as Manifest).clips).length;
+  const list = () => page.waitForResponse((r) => new URL(r.url()).pathname === '/korean-app/audio/manifest.json');
+
+  // The new course is what plays clips.
+  site.dir = buildLive;
+  await page.goto(site.url);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise((done) => navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }));
+    }
+  });
+  const script = readdirSync(join(buildLive, 'assets')).find((f) => f.endsWith('.js'))!;
+  for (const file of ['sw.js', `assets/${script}`]) {
+    expect(readFileSync(join(buildLive, file), 'utf8')).not.toContain('manifest.json?v=');
+  }
+  expect(clips(JSON.parse(readFileSync(join(buildLive, 'audio/manifest.json'), 'utf8')))).toBe(0);
+  const before = await appCaches(page);
+
+  // The new worker can't install yet, so the old one is still in control when the new page asks.
+  site.dir = buildNew;
+  site.fail = 'icon-512.png';
+  site.seen.length = 0; // the old worker's install asked for the icon too
+  const first = list();
+  await page.reload();
+  expect(clips(await (await first).json())).toBeGreaterThan(0);
+  // The failed install has happened, and is over.
+  await expect.poll(() => site.seen).toContain('GET /korean-app/icons/icon-512.png');
+  await settled(page);
+  expect(await appCaches(page)).toEqual(before);
+
+  site.fail = '';
+  await page.reload();
+  await expect.poll(async () => {
+    const names = await appCaches(page);
+    return names.length === 1 && names[0] !== before[0];
+  }).toBe(true);
+  await settled(page);
+  await offline(context, site);
+  const kept = list();
+  await page.reload();
+  const response = await kept;
+  expect(response.fromServiceWorker()).toBe(true);
+  expect(clips(await response.json())).toBeGreaterThan(0);
   await site.close();
 });

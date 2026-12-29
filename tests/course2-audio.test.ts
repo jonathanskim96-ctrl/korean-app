@@ -1,4 +1,7 @@
+/// <reference types="node" />
 import 'fake-indexeddb/auto';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { audioFlagId, clipKey, parseManifest } from '../src/course2/audio/manifest';
 import { createPlayer, WAIT } from '../src/course2/audio/player';
@@ -115,6 +118,14 @@ describe('manifest', () => {
     expect(audioFlagId('clip', '가')).toMatch(/^audio:clip:[0-9a-f]{16}$/);
     expect(audioFlagId('clip', '가')).not.toBe(audioFlagId('clip', '나'));
     expect(audioFlagId('device', '가')).not.toBe(audioFlagId('clip', '가'));
+  });
+  it('is asked for by an address made from the list itself', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', (url: string) => { asked.push(url); return manifest(); });
+    await player();
+    const file = readFileSync(new URL('../public/audio/manifest.json', import.meta.url));
+    const version = createHash('sha256').update(file).digest('hex').slice(0, 16);
+    expect(asked).toEqual([expect.stringMatching(new RegExp(`audio/manifest\\.json\\?v=${version}$`))]);
   });
   it('a missing or damaged file leaves the device voice, and is asked for again', async () => {
     for (const bad of [

@@ -23,7 +23,9 @@ export interface Manifest {
 
 /** The folder that holds the manifest and the clips, relative to the page. */
 export const AUDIO_DIR = `${import.meta.env.BASE_URL}audio/`;
-export const MANIFEST_URL = `${AUDIO_DIR}manifest.json`;
+// The version keeps an older service worker, which matches by exact address, from answering with its old list.
+declare const __AUDIO_LIST__: string;
+export const MANIFEST_URL = `${AUDIO_DIR}manifest.json?v=${__AUDIO_LIST__}`;
 
 /** How a text is written as a key: composed Hangul (NFC), with no spaces at either end. */
 export const clipKey = (text: string): string => text.normalize('NFC').trim();

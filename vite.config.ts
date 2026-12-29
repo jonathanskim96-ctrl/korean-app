@@ -1,9 +1,14 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { loadEnv, type Plugin } from 'vite';
 import { configDefaults, defineConfig } from 'vitest/config';
 import { settingsProblem } from './src/sync/key.ts';
+
+const sha256 = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
+// Put in the address of the list of clips, so a changed list has a new address. Empty if there is no list.
+const list = new URL('public/audio/manifest.json', import.meta.url);
+const listVersion = existsSync(list) ? sha256(readFileSync(list)).slice(0, 16) : '';
 
 /** Writes dist/sw.js: src/sw.js plus each built file's SHA-256 and a version made from them. Audio clips aren't among them. */
 function serviceWorker(): Plugin {
@@ -26,8 +31,11 @@ function serviceWorker(): Plugin {
           .filter((file) => file !== 'sw.js' && !/^audio\/.*\.mp3$/.test(file))
           .sort();
         const source = readFileSync(join(root, 'src/sw.js'), 'utf8');
-        const sha256 = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
-        const hashes = JSON.stringify(Object.fromEntries(files.map((file) => [file, sha256(readFileSync(join(outDir, file)))])));
+        const entries = files.map((file) => [file, sha256(readFileSync(join(outDir, file)))] as [string, string]);
+        // The app asks for the list of clips by this address. Pages that are still open ask by the plain one.
+        const built = entries.find(([file]) => file === 'audio/manifest.json');
+        if (built) entries.push([`${built[0]}?v=${listVersion}`, built[1]]);
+        const hashes = JSON.stringify(Object.fromEntries(entries));
         writeFileSync(join(outDir, 'sw.js'), source
           .replace('__VERSION__', sha256(source + hashes).slice(0, 16))
           .replace('__FILES__', hashes));
@@ -43,6 +51,7 @@ export default defineConfig(({ mode }) => {
   if (problem) throw new Error(problem);
   return {
   base: './', // works at the root and under /repo-name/
+  define: { __AUDIO_LIST__: JSON.stringify(listVersion) },
   plugins: [serviceWorker()],
   server: { host: 'localhost', port: 5317, strictPort: true },
   preview: { host: 'localhost', port: 5317, strictPort: true },

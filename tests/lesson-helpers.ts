@@ -26,7 +26,7 @@ export async function screen(page: Page, name?: string): Promise<void> {
 }
 
 /** As if no audio had been made, so that only the device's voice counts. */
-export const noClips = (page: Page | BrowserContext) => page.route('**/audio/manifest.json', (route) =>
+export const noClips = (page: Page | BrowserContext) => page.route('**/audio/manifest.json*', (route) =>
   route.fulfill({ contentType: 'application/json', body: '{"version":1,"clips":{}}' }));
 
 /** A Korean voice that only notes what it was asked to say, or no voice at all. There are no clips either. */
