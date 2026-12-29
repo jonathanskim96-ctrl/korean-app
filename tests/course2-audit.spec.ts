@@ -2,7 +2,7 @@
 // The Stage 1 audit in a browser: a real production build with the new course on, on a phone-sized touch screen,
 // with a made-up Korean voice and Playwright's clock. All progress is made up, and nothing leaves this computer.
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -15,7 +15,7 @@ import { parseStep, screenFor, seedOf } from '../src/course2/session';
 import { createCard } from '../src/schedule';
 import { LAYOUT } from '../src/letters/keyboard';
 import { keysOf } from '../src/letters/tiles';
-import { btn, h1, noClips, type Row } from './lesson-helpers';
+import { btn, h1, type Row } from './lesson-helpers';
 
 test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
 test.describe.configure({ timeout: 600_000 });
@@ -59,6 +59,15 @@ function variant(name: keyof typeof builds): Plugin {
   };
 }
 
+/**
+ * As if no audio had been made, so that only the device's voice counts. It is done to the build, before the
+ * worker's list of files is written, because the worker refuses a manifest that isn't the build's own.
+ */
+const silent = (outDir: string): Plugin => ({
+  name: 'no-clips',
+  writeBundle: { order: 'pre', sequential: true, handler: () => writeFileSync(join(outDir, 'audio/manifest.json'), '{"version":1,"clips":{}}') },
+});
+
 const builds = { old: '', new: '', stage1: '' };
 let temp = '';
 
@@ -77,7 +86,7 @@ test.beforeAll(async () => {
       if (name === 'old') process.env.VITE_COURSE = 'old';
       else delete process.env.VITE_COURSE;
       builds[name] = join(temp, name);
-      await build({ logLevel: 'error', plugins: [variant(name)], build: { outDir: builds[name], emptyOutDir: true } });
+      await build({ logLevel: 'error', plugins: [variant(name), silent(builds[name])], build: { outDir: builds[name], emptyOutDir: true } });
     }
   } finally {
     for (const [name, value] of before) {
@@ -129,7 +138,6 @@ async function prepare(context: BrowserContext, page: Page): Promise<void> {
     outside.push(route.request().url());
     return route.abort();
   });
-  await noClips(context);
   await context.addInitScript(() => {
     const voices = [{ lang: 'ko-KR', localService: true, name: 'test', voiceURI: 'test' }];
     type U = { onstart?: () => void; onend?: () => void };

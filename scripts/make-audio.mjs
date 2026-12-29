@@ -9,7 +9,7 @@
 // To run it:
 //   1. npm install --no-save sherpa-onnx-node      (and have ffmpeg on the PATH)
 //   2. Download and unpack these into one folder, from https://github.com/k2-fsa/sherpa-onnx/releases
-//        tts-models:  sherpa-onnx-supertonic-3-tts-int8-2026-05-11
+//        tts-models:  sherpa-onnx-supertonic-3-tts-int8-2026-05-11, sherpa-onnx-supertonic-tts-int8-2026-03-06
 //        asr-models:  sherpa-onnx-whisper-turbo, sherpa-onnx-zipformer-korean-2024-06-24,
 //                     sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17
 //   3. node scripts/make-audio.mjs <that folder> [how many to run at once, 4 if left out]
@@ -25,11 +25,16 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(ROOT, 'public/audio');
 const MANIFEST = join(OUT, 'manifest.json');
-const VOICES = 10;
+/** The voices, best first. The second only fills in what the first can't say clearly. */
+const MODELS = [
+  ['supertonic-3', 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11'],
+  ['supertonic-2', 'sherpa-onnx-supertonic-tts-int8-2026-03-06'],
+];
+const VOICES = 10; // in each of them
 const SPEED = 0.9;
 /** Each round of voices says a lone syllable or short word another way: some come out clearer as "카!" than "카." */
 const ENDINGS = ['.', '!', '?'];
-const NOTE = 'Computer voice (Supertonic 3). Checked by speech recognizers, not by a fluent speaker.';
+const NOTE = 'Computer voice (Supertonic). Checked by speech recognizers, not by a fluent speaker.';
 
 /** Every text to say, and how many voices it needs. */
 async function wanted() {
@@ -62,7 +67,29 @@ function readings(n) {
   }).join('') + digits[n % 10];
   const tens = ['', '열', '스물', '서른', '마흔', '쉰', '예순', '일흔', '여든', '아흔'];
   const ones = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
-  return n < 100 ? [sino, tens[Math.floor(n / 10)] + ones[n % 10]] : [sino];
+  if (n >= 100) return [sino];
+  const native = tens[Math.floor(n / 10)] + ones[n % 10];
+  const before = native.replace(/하나$/, '한').replace(/둘$/, '두').replace(/셋$/, '세').replace(/넷$/, '네').replace(/^스물$/, '스무');
+  return [...new Set([sino, native, before])]; // the last goes before a counter: 한 시
+}
+
+/** Double finals, as the part that stays and the part that carries over. */
+const DOUBLE = { ㄳ: 'ㄱㅅ', ㄵ: 'ㄴㅈ', ㄺ: 'ㄹㄱ', ㄻ: 'ㄹㅁ', ㄼ: 'ㄹㅂ', ㄽ: 'ㄹㅅ', ㄾ: 'ㄹㅌ', ㄿ: 'ㄹㅍ', ㅄ: 'ㅂㅅ' };
+
+/**
+ * As it is said, with each final carried over to a following vowel (물이 as 무리, 악어 as 아거) and 예요 as 에요,
+ * because recognizers often write it so. Only for comparing.
+ */
+function said(text, { compose, decompose }) {
+  const chars = [...text.normalize('NFC').replace(/[\s\p{P}]/gu, '').replaceAll('예요', '에요')];
+  for (let i = 0; i + 1 < chars.length; i++) {
+    const [a, b] = [decompose(chars[i]), decompose(chars[i + 1])];
+    if (!a?.final || b?.initial !== 'ㅇ' || 'ㅇㅎㄶㅀ'.includes(a.final)) continue;
+    const [stays, goes] = DOUBLE[a.final] ?? ['', a.final];
+    chars[i] = compose(a.initial, a.vowel, stays || undefined);
+    chars[i + 1] = compose(goes, b.vowel, b.final);
+  }
+  return chars.join('');
 }
 
 /**
@@ -81,6 +108,8 @@ function heardWays(text) {
 
 async function work(models) {
   const { mixupOf, pronKey } = await import('../src/hangul/sounds.ts');
+  const jamo = await import('../src/hangul/jamo.ts');
+  const sound = (text) => pronKey(said(text, jamo));
   const { OfflineTts, OfflineRecognizer } = createRequire(import.meta.url)('sherpa-onnx-node');
   /** The unpacked folder, however deep it is. */
   const find = (name) => {
@@ -89,20 +118,23 @@ async function work(models) {
     if (!hit) throw new Error(`${name} is not in ${models}`);
     return join(hit.parentPath, name);
   };
-  const s = find('sherpa-onnx-supertonic-3-tts-int8-2026-05-11');
   const w = find('sherpa-onnx-whisper-turbo');
   const v = find('sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17');
   const z = find('sherpa-onnx-zipformer-korean-2024-06-24');
   const numThreads = 1;
-  const tts = new OfflineTts({
-    model: {
-      supertonic: {
-        durationPredictor: join(s, 'duration_predictor.int8.onnx'), textEncoder: join(s, 'text_encoder.int8.onnx'),
-        vectorEstimator: join(s, 'vector_estimator.int8.onnx'), vocoder: join(s, 'vocoder.int8.onnx'),
-        ttsJson: join(s, 'tts.json'), unicodeIndexer: join(s, 'unicode_indexer.bin'), voiceStyle: join(s, 'voice.bin'),
+  const speakers = MODELS.map(([name, folder]) => {
+    const s = find(folder);
+    const tts = new OfflineTts({
+      model: {
+        supertonic: {
+          durationPredictor: join(s, 'duration_predictor.int8.onnx'), textEncoder: join(s, 'text_encoder.int8.onnx'),
+          vectorEstimator: join(s, 'vector_estimator.int8.onnx'), vocoder: join(s, 'vocoder.int8.onnx'),
+          ttsJson: join(s, 'tts.json'), unicodeIndexer: join(s, 'unicode_indexer.bin'), voiceStyle: join(s, 'voice.bin'),
+        },
+        numThreads,
       },
-      numThreads,
-    },
+    });
+    return { name, tts };
   });
   const listener = (modelConfig) => new OfflineRecognizer({ modelConfig: { numThreads, ...modelConfig } });
   const zip = (name) => join(z, `${name}-epoch-99-avg-1.int8.onnx`);
@@ -136,17 +168,19 @@ async function work(models) {
   }
 
   function make(text, need) {
-    const target = pronKey(text);
+    const target = sound(text);
     const short = [...text].length <= 2; // the hardest to tell apart, so all three have to agree where they can
     const kept = new Map(); // voice -> its best clip
     const heardAs = [];
-    for (let i = 0; i < VOICES * ENDINGS.length; i++) {
+    for (let i = 0; i < MODELS.length * ENDINGS.length * VOICES; i++) {
       const sid = i % VOICES;
-      const ending = ENDINGS[Math.floor(i / VOICES)];
+      const ending = ENDINGS[Math.floor(i / VOICES) % ENDINGS.length];
+      const { name, tts } = speakers[Math.floor(i / VOICES / ENDINGS.length)];
+      const voice = `${name}/${sid}`;
       // A short text settles for two votes only once every voice has been tried.
       const enough = [...kept.values()].filter((c) => c.votes === 3 || !short || i >= VOICES).length;
       if (enough >= need) break;
-      if (kept.get(sid)?.votes === 3) continue;
+      if (kept.get(voice)?.votes === 3) continue;
       const made = tts.generate({
         text: /[.?!]$/.test(text) ? text : text + ending, sid, speed: SPEED, enableExternalBuffer: false,
         generationConfig: { sid, speed: SPEED, numSteps: 8, extra: { lang: 'ko' } },
@@ -155,12 +189,12 @@ async function work(models) {
       if (!samples) continue;
       const heard = quick.map((q) => hear(q, samples, made.sampleRate));
       // Heard by any of them as the sound it is taught against (카 as 가), it would teach the wrong thing.
-      const mixedUp = () => short && heard.some((t) => heardWays(t).some((way) => mixupOf(target, pronKey(way)) !== null));
+      const mixedUp = () => short && heard.some((t) => heardWays(t).some((way) => mixupOf(target, sound(way)) !== null));
       if (mixedUp()) {
         heardAs.push(heard.join('/'));
         continue;
       }
-      const same = (t) => t !== '' && heardWays(t).some((way) => pronKey(way) === target);
+      const same = (t) => t !== '' && heardWays(t).some((way) => sound(way) === target);
       const agreed = heard.filter(same).length;
       // The slow one is only asked when its vote can matter: at first, a short text needs all three.
       if (short && i < VOICES ? agreed === 2 : agreed === 1 || (short && agreed === 2)) {
@@ -168,21 +202,21 @@ async function work(models) {
       }
       const votes = heard.filter(same).length;
       heardAs.push(heard.join('/'));
-      if (votes < 2 || mixedUp() || votes <= (kept.get(sid)?.votes ?? 0)) continue;
-      kept.set(sid, { sid, ending, votes, samples, rate: made.sampleRate });
+      if (votes < 2 || mixedUp() || votes <= (kept.get(voice)?.votes ?? 0)) continue;
+      kept.set(voice, { voice, ending, votes, samples, rate: made.sampleRate });
     }
     const best = [...kept.values()].sort((a, b) => b.votes - a.votes).slice(0, need);
     return { best, heardAs };
   }
 
-  function save(text, { sid, ending, votes, samples, rate }) {
-    const name = `${createHash('sha256').update(`${text}|${sid}|${ending}`).digest('hex').slice(0, 16)}.mp3`;
+  function save(text, { voice, ending, votes, samples, rate }) {
+    const name = `${createHash('sha256').update(`${text}|${voice}|${ending}`).digest('hex').slice(0, 16)}.mp3`;
     const { status, stderr } = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(rate), '-ac', '1',
       '-i', 'pipe:0', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1', join(OUT, name)],
     { input: Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength) });
     if (status !== 0) throw new Error(`ffmpeg: ${stderr}`);
     const sha256 = createHash('sha256').update(readFileSync(join(OUT, name))).digest('hex');
-    return { file: name, voice: `supertonic-3/${sid}`, sha256, checks: { votes } };
+    return { file: name, voice, sha256, checks: { votes } };
   }
 
   process.on('message', ({ text, voices }) => {
