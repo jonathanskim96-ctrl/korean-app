@@ -7,7 +7,7 @@ import { newStepCard } from '../src/course2/steps';
 import type { KRow, Result } from '../src/course2/types';
 import { LAYOUT, SHIFTED } from '../src/letters/keyboard';
 import { keysOf } from '../src/letters/tiles';
-import { btn, h1, h2, shots } from './lesson-helpers';
+import { btn, h1, h2, noClips, shots } from './lesson-helpers';
 
 // The lesson and review screens of the new course, with the real lessons and a made-up Korean voice. Home is
 // built elsewhere, so it is replaced here by plain buttons that open the screens.
@@ -75,8 +75,11 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
-/** A started course, with `stores` in it, on the test's home. */
-async function start(page: Page, sound: Sound = 'ok', stores: Record<string, object[]> = {}, day = DAY): Promise<void> {
+/** A started course, with `stores` in it, on the test's home. The app's own clips are off unless `clips`. */
+async function start(
+  page: Page, sound: Sound = 'ok', stores: Record<string, object[]> = {}, day = DAY, clips = false,
+): Promise<void> {
+  if (!clips) await noClips(page);
   await fakeVoice(page, sound);
   await page.goto(url(day));
   await expect(h1(page, 'Test home')).toBeVisible();
@@ -485,6 +488,36 @@ test('with no Korean voice, nothing is given away, and the check waits', async (
   // Nothing can be reviewed without sound, so it isn't offered.
   await expect(page.locator('section')).not.toContainText('You can keep reviewing');
   await fits(page, 'end-no-voice');
+});
+
+test('with no Korean voice, the app\'s own clips play, and nothing has to be set aside', async ({ page }) => {
+  // A phone with no Korean voice, at the review where "Spell what you hear" comes up.
+  await start(page, 'none', { progress: [past(passedBefore('s1-03'))], cards: [due('kw-1-001'), due('kw-1-002')] }, DAY, true);
+  await openLesson(page);
+  const note = page.locator('.k-note');
+  let played = 0;
+  for (let i = 0; i < 300; i++) {
+    const now = await current(page);
+    if (!now) break;
+    const { screen } = now;
+    if (screen.type === 'done') break;
+    if ((screen.type === 'exercise' ? screen.exercise.audio : screen.audio) !== undefined) {
+      await expect(note).toHaveText('Computer voice. Not checked by a fluent speaker.');
+      if (played++ < 3) {
+        await play(page);
+        await expect(note).toHaveText('Computer voice. Not checked by a fluent speaker.');
+      }
+    }
+    await expect(btn(page, 'Set aside')).toHaveCount(0);
+    if (screen.type !== 'exercise') {
+      await redraws(page, () => btn(page, screen.type === 'listen' ? 'Done' : 'Next').click());
+      continue;
+    }
+    await answer(page, screen.exercise);
+    if (await btn(page, 'Next').isVisible()) await redraws(page, () => btn(page, 'Next').click());
+  }
+  expect(played).toBeGreaterThan(5);
+  await expect(h1(page, 'The check is waiting')).toHaveCount(0);
 });
 
 test('audio that fails in a check makes it wait, and says why', async ({ page }) => {

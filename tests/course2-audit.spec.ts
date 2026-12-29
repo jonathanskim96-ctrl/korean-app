@@ -15,7 +15,7 @@ import { parseStep, screenFor, seedOf } from '../src/course2/session';
 import { createCard } from '../src/schedule';
 import { LAYOUT } from '../src/letters/keyboard';
 import { keysOf } from '../src/letters/tiles';
-import { btn, h1, type Row } from './lesson-helpers';
+import { btn, h1, noClips, type Row } from './lesson-helpers';
 
 test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
 test.describe.configure({ timeout: 600_000 });
@@ -129,6 +129,7 @@ async function prepare(context: BrowserContext, page: Page): Promise<void> {
     outside.push(route.request().url());
     return route.abort();
   });
+  await noClips(context);
   await context.addInitScript(() => {
     const voices = [{ lang: 'ko-KR', localService: true, name: 'test', voiceURI: 'test' }];
     type U = { onstart?: () => void; onend?: () => void };

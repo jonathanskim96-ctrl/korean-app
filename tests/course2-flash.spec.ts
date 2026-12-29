@@ -43,20 +43,23 @@ async function start(page: Page): Promise<void> {
   await expect(btn(page, 'Flashcards')).toBeVisible();
 }
 
+const NATIVE = 'Native Korean numbers, 1 to 49 and more (51 words)';
+const WEEK = 'Days of the week (7 words)';
 const decks = (page: Page) => page.getByRole('button', { name: / words?\)$/ });
 
 test('flashcards wait for their letters, and keep the old marks as they are', async ({ page }) => {
   await start(page);
   await btn(page, 'Flashcards').click();
-  await expect(page.getByText('No flashcards are ready yet.')).toBeVisible();
-  await expect(decks(page)).toHaveCount(0);
+  // The numbers and the days of the week are there from the start.
+  await expect(decks(page)).toHaveText([NATIVE, WEEK]);
+  await expect(page.getByText('More words appear as you learn their letters.')).toBeVisible();
   await screen(page, 'course-flash-none');
 
   const old = { got: false, at: 1 };
   await put(page, { ...taught, settings: [{ key: 'flashcards', value: { 'fc-family-016:ke': old } }] });
   await btn(page, 'Home').click();
   await btn(page, 'Flashcards').click();
-  await expect(decks(page)).toHaveText(['Sino-Korean numbers (2 words)', 'Family (1 word)', 'Body and health (1 word)']);
+  await expect(decks(page)).toHaveText(['Sino-Korean numbers (2 words)', NATIVE, WEEK, 'Family (1 word)', 'Body and health (1 word)']);
   await expect(page.getByText('More words appear as you learn their letters.')).toBeVisible();
   await screen(page, 'course-flash-some');
   const cards = await rows(page, 'cards');
@@ -64,11 +67,12 @@ test('flashcards wait for their letters, and keep the old marks as they are', as
   // A round of one card: "Again" brings the same card back.
   await btn(page, 'Family (1 word)').click();
   await btn(page, 'Start').click();
-  await btn(page, 'Show answer').click();
-  await btn(page, 'Again').click();
-  await expect(page.locator('button.flash')).toHaveText('아이');
-  await btn(page, 'Show answer').click();
-  await btn(page, 'Got it').click();
+  await btn(page, "I don't know").click();
+  await btn(page, 'Next').click();
+  await expect(page.locator('.flash.asks')).toHaveText('아이');
+  await page.getByLabel('Type it in English').fill('child');
+  await btn(page, 'Check').click();
+  await btn(page, 'Next').click();
   await expect(page.getByText('Round done.')).toBeVisible();
 
   const marks = (await rows(page, 'settings')).find((r) => r.key === 'flashcards')!.value;
@@ -84,6 +88,29 @@ test('flashcards wait for their letters, and keep the old marks as they are', as
   await btn(page, 'All decks').click();
   await btn(page, 'Family (0 words)').click();
   await expect(page.getByText('Every word ready here is hidden.')).toBeVisible();
+});
+
+test('a deck ahead of the lessons can be typed in Korean, with every letter on the keyboard', async ({ page }) => {
+  await start(page);
+  await btn(page, 'Flashcards').click();
+  await btn(page, WEEK).click();
+  await page.getByRole('radio', { name: 'English to Korean' }).check();
+  await btn(page, 'Start').click();
+  const days: Record<string, string> = {
+    Monday: 'ㅇㅜㅓㄹㅇㅛㅇㅣㄹ', Tuesday: 'ㅎㅗㅏㅇㅛㅇㅣㄹ', Wednesday: 'ㅅㅜㅇㅛㅇㅣㄹ', Thursday: 'ㅁㅗㄱㅇㅛㅇㅣㄹ',
+    Friday: 'ㄱㅡㅁㅇㅛㅇㅣㄹ', Saturday: 'ㅌㅗㅇㅛㅇㅣㄹ', Sunday: 'ㅇㅣㄹㅇㅛㅇㅣㄹ',
+  };
+  await expect(btn(page, 'Not learned yet')).toHaveCount(0);
+  await screen(page, 'course-flash-typing');
+  for (let i = 0; i < 7; i++) {
+    const day = await page.locator('.flash.asks').innerText();
+    for (const letter of days[day]!) await btn(page, letter).click();
+    await btn(page, 'Check').click();
+    await expect(page.locator('.flash')).toContainText('Right');
+    if (!i) await screen(page, 'course-flash-right');
+    await btn(page, 'Next').click();
+  }
+  await expect(page.getByText('Round done.')).toBeVisible();
 });
 
 test('a Fix list note says when its card will appear', async ({ page }) => {

@@ -13,4 +13,9 @@ export interface FlashWord {
 }
 /** A course word. Korean, level, politeness, source, and status come from the unit item. */
 export interface FlashRef { ref: string; english?: string; note?: string; polite?: string } // english defaults to the cue
-export interface Deck { id: string; title: string; words: (FlashWord | FlashRef)[] }
+export interface Deck {
+  id: string;
+  title: string;
+  open?: true;         // offered whole from the start, without waiting for the lessons to teach its letters
+  words: (FlashWord | FlashRef)[];
+}

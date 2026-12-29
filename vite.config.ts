@@ -5,7 +5,7 @@ import { loadEnv, type Plugin } from 'vite';
 import { configDefaults, defineConfig } from 'vitest/config';
 import { settingsProblem } from './src/sync/key.ts';
 
-/** Writes dist/sw.js: src/sw.js plus each built file's SHA-256 and a version made from them. */
+/** Writes dist/sw.js: src/sw.js plus each built file's SHA-256 and a version made from them. Audio clips aren't among them. */
 function serviceWorker(): Plugin {
   let root = '';
   let outDir = '';
@@ -23,7 +23,7 @@ function serviceWorker(): Plugin {
         const files = readdirSync(outDir, { recursive: true, withFileTypes: true })
           .filter((entry) => entry.isFile())
           .map((entry) => relative(outDir, join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
-          .filter((file) => file !== 'sw.js')
+          .filter((file) => file !== 'sw.js' && !/^audio\/.*\.mp3$/.test(file))
           .sort();
         const source = readFileSync(join(root, 'src/sw.js'), 'utf8');
         const sha256 = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');

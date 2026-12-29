@@ -1,10 +1,21 @@
 import { canRead, readTaught } from '../course2/taught';
+import { isRight } from '../flashcards/check';
 import {
   COURSE_MARK, courseMarks, hiddenWords, hideId, resolveDecks, visibleCards, type FlashCard, type ResolvedDeck,
 } from '../flashcards/resolve';
 import { markKey, pickRound, Round, type Direction } from '../flashcards/round';
-import { button, el, korean, once, playButton, trySave, withKorean, type Screen } from '../ui';
+import { FINALS, INITIALS, VOWELS } from '../hangul/jamo';
+import { letterKeyboard } from '../letters/keyboard';
+import {
+  button, el, enterGoesOn, field, korean, koreanInput, onEnter, once, playButton, trySave, withKorean, type Screen,
+} from '../ui';
+import { NO_SOUND } from './k/exercise';
 import { HIDDEN } from './reading';
+
+/** Every letter, for the on-screen keyboard: what is practiced here can be ahead of the lessons. */
+const LETTERS: ReadonlySet<string> = new Set([...INITIALS, ...VOWELS, ...FINALS.map((f) => `-${f}`)]);
+/** How long taps are ignored after an answer, so a double tap on Check can't also press Next. */
+const SETTLE_MS = 350;
 
 /**
  * Word practice, apart from the course. It only reads and writes its own marks and the items that hide its
@@ -21,14 +32,14 @@ export const flashcardsScreen: Screen = async (app, root) => {
 
   /**
    * A deck's words that aren't hidden, as stored now. While the new course is on, only words whose letters
-   * have been taught, and only decks that have any.
+   * have been taught, and only decks that have any. An open deck is always whole.
    */
   async function shown(): Promise<ResolvedDeck[]> {
     const hidden = hiddenWords(await db.getItems(), app.units, course?.items);
     let ready = decks;
     if (course) {
       const taught = await readTaught(db, course);
-      const taughtOnly = decks.map((d) => ({ ...d, cards: d.cards.filter((c) => canRead(c.korean, taught)) }));
+      const taughtOnly = decks.map((d) => ({ ...d, cards: d.cards.filter((c) => d.open || canRead(c.korean, taught)) }));
       waiting = taughtOnly.some((d, i) => d.cards.length < decks[i]!.cards.length);
       ready = taughtOnly.filter((d) => d.cards.length);
     }
@@ -40,6 +51,7 @@ export const flashcardsScreen: Screen = async (app, root) => {
   /** Replace what is on screen, and move the focus to the new view. */
   function view(title: string, focus: HTMLElement | null, ...body: (Node | null)[]): void {
     app.voice.stop();
+    app.audio.stop();
     const heading = el('h1', { tabIndex: -1, textContent: title });
     root.replaceChildren(heading, ...body.filter((n): n is Node => !!n));
     window.scrollTo(0, 0);
@@ -91,22 +103,45 @@ export const flashcardsScreen: Screen = async (app, root) => {
     question(deck, new Round(cards));
   });
 
-  /** The side that asks. It goes inside a button on the front, so it is a span. */
+  /** Plays a clip, or the device's voice. Left out while there is neither. */
+  function sound(text: string): HTMLButtonElement {
+    if (app.audio.source(text) === null) return playButton(app, text);
+    const play = button('Play', async () => {
+      if (await app.audio.play(text) !== 'unavailable') return;
+      play.textContent = NO_SOUND;
+      app.announce(NO_SOUND);
+    });
+    return play;
+  }
+
+  /** The side that asks. */
   const front = (card: FlashCard) => (direction === 'ke'
-    ? korean(card.korean, 'span')
-    : el('span', { className: 'cue' }, ...withKorean(card.english)));
+    ? korean(card.korean) : el('p', { className: 'cue' }, ...withKorean(card.english)));
 
   function question(deck: ResolvedDeck, round: Round<FlashCard>, message?: string): void {
     const card = round.current();
     if (!card) return done(deck, message);
-    const flip = () => answer(deck, round, card);
-    const face = button('', flip, 'card flash');
-    face.replaceChildren(front(card));
-    view(deck.title, face,
+    const check = (typed: string) => { if (typed.trim()) answer(deck, round, card, typed.trim()); };
+    const unknown = button("I don't know", () => answer(deck, round, card, null));
+    // The new course has its own Korean keyboard, so the phone doesn't need one.
+    const keyboard = direction === 'ek' && !!course;
+    let focus: HTMLElement | null = null;
+    let typing: Node[];
+    if (keyboard) typing = [letterKeyboard({ taught: LETTERS, onSubmit: check }).node];
+    else {
+      const input = direction === 'ek' ? koreanInput()
+        : el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: false });
+      onEnter(input, () => check(input.value));
+      focus = input;
+      typing = [field('flash-answer', direction === 'ek' ? 'Type it in Korean' : 'Type it in English', input),
+        button('Check', () => check(input.value), 'primary')];
+    }
+    view(deck.title, focus,
       message ? el('p', { className: 'notice', textContent: message }) : null,
-      face,
-      direction === 'ke' ? playButton(app, card.korean) : null,
-      button('Show answer', flip, 'primary'),
+      el('div', { className: 'card flash asks' }, front(card)),
+      direction === 'ke' ? sound(card.korean) : null,
+      ...typing,
+      unknown,
       ...leave(deck, round, card));
   }
 
@@ -126,11 +161,16 @@ export const flashcardsScreen: Screen = async (app, root) => {
     return [off, button('Stop', toList)];
   }
 
-  function answer(deck: ResolvedDeck, round: Round<FlashCard>, card: FlashCard): void {
+  /** The answer, and whether what was typed is right. `typed` is null for "I don't know". */
+  function answer(deck: ResolvedDeck, round: Round<FlashCard>, card: FlashCard, typed: string | null): void {
+    const right = typed !== null && isRight(card, direction, typed);
+    const verdict = right ? 'Right' : typed === null ? 'The answer' : 'Not quite';
     const back = direction === 'ke' ? el('p', { className: 'cue' }, ...withKorean(card.english)) : korean(card.korean);
     const face = el('div', { className: 'card flash', tabIndex: -1 },
+      el('p', { className: 'verdict', textContent: verdict }),
       front(card),
       back,
+      !right && typed !== null ? el('p', { className: 'typed' }, 'You typed: ', ...withKorean(typed)) : null,
       card.note ? el('p', { className: 'soft' }, ...withKorean(card.note)) : null,
       card.polite ? el('p', {}, 'Polite: ', korean(card.polite, 'span')) : null);
     const give = (got: boolean) => run(async () => {
@@ -140,11 +180,16 @@ export const flashcardsScreen: Screen = async (app, root) => {
       round.answer(got);
       question(deck, round);
     });
+    const next = button('Next', () => give(right), 'primary');
+    // The app only knows the card's own wording, so the learner has the last word.
     const answers: HTMLElement = el('div', { className: 'row' },
-      button('Again', () => give(false)), button('Got it', () => give(true), 'primary'));
-    view(deck.title, face, face, playButton(app, card.korean), answers, ...leave(deck, round, card));
-    app.announce([direction === 'ke' ? card.english : card.korean, card.note, card.polite && `Polite: ${card.polite}`]
-      .filter(Boolean).join(' '));
+      !right && typed !== null ? button('Count mine as right', () => give(true)) : null, next);
+    view(deck.title, face, face, sound(card.korean), answers, ...leave(deck, round, card));
+    enterGoesOn(next);
+    root.style.pointerEvents = 'none';
+    setTimeout(() => { root.style.pointerEvents = ''; }, SETTLE_MS);
+    app.announce([`${verdict}.`, direction === 'ke' ? card.english : card.korean, card.note,
+      card.polite && `Polite: ${card.polite}`].filter(Boolean).join(' '));
   }
 
   function done(deck: ResolvedDeck, message?: string): void {

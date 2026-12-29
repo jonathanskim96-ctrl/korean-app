@@ -34,7 +34,8 @@ export const sino: Deck = {
 const n = wordsFor('native');
 export const native: Deck = {
   id: 'native',
-  title: 'Native Korean numbers',
+  title: 'Native Korean numbers, 1 to 49 and more',
+  open: true,
   words: [
     ref('u02-i04', { note: 'Becomes 한 before a counter: 한 개.' }), // 하나
     ref('u02-i08', { note: 'Becomes 두 before a counter: 두 개.' }), // 둘
@@ -48,12 +49,43 @@ export const native: Deck = {
     ref('u02-i16'), // 열
     n(1, '열하나', 'eleven (native, for counting)', { note: 'Becomes 열한 before a counter: 열한 시.' }),
     n(2, '열둘', 'twelve (native, for counting)', { note: 'Becomes 열두 before a counter: 열두 시.' }),
+    n(9, '열셋', 'thirteen (native, for counting)', { note: 'Becomes 열세 before a counter: 열세 개.' }),
+    n(10, '열넷', 'fourteen (native, for counting)', { note: 'Becomes 열네 before a counter: 열네 개.' }),
     n(3, '열다섯', 'fifteen (native, for counting)'),
+    n(11, '열여섯', 'sixteen (native, for counting)'),
+    n(12, '열일곱', 'seventeen (native, for counting)'),
+    n(13, '열여덟', 'eighteen (native, for counting)'),
+    n(14, '열아홉', 'nineteen (native, for counting)'),
     ref('u04-i02', { note: 'Becomes 스무 before a counter: 스무 살.' }), // 스물
     n(4, '스물하나', 'twenty-one (native, as in ages)', { note: 'Becomes 스물한 before a counter: 스물한 살.' }),
+    n(15, '스물둘', 'twenty-two (native, as in ages)', { note: 'Becomes 스물두 before a counter: 스물두 살.' }),
+    n(16, '스물셋', 'twenty-three (native, as in ages)', { note: 'Becomes 스물세 before a counter: 스물세 살.' }),
+    n(17, '스물넷', 'twenty-four (native, as in ages)', { note: 'Becomes 스물네 before a counter: 스물네 살.' }),
     n(5, '스물다섯', 'twenty-five (native, as in ages)', { note: 'Stays the same before a counter: 스물다섯 살.' }),
+    n(18, '스물여섯', 'twenty-six (native, as in ages)'),
+    n(19, '스물일곱', 'twenty-seven (native, as in ages)'),
+    n(20, '스물여덟', 'twenty-eight (native, as in ages)'),
+    n(21, '스물아홉', 'twenty-nine (native, as in ages)'),
     ref('u04-i10'), // 서른
+    n(22, '서른하나', 'thirty-one (native, as in ages)', { note: 'Becomes 서른한 before a counter: 서른한 살.' }),
+    n(23, '서른둘', 'thirty-two (native, as in ages)', { note: 'Becomes 서른두 before a counter: 서른두 살.' }),
+    n(24, '서른셋', 'thirty-three (native, as in ages)', { note: 'Becomes 서른세 before a counter: 서른세 살.' }),
+    n(25, '서른넷', 'thirty-four (native, as in ages)', { note: 'Becomes 서른네 before a counter: 서른네 살.' }),
+    n(26, '서른다섯', 'thirty-five (native, as in ages)'),
+    n(27, '서른여섯', 'thirty-six (native, as in ages)'),
+    n(28, '서른일곱', 'thirty-seven (native, as in ages)'),
+    n(29, '서른여덟', 'thirty-eight (native, as in ages)'),
+    n(30, '서른아홉', 'thirty-nine (native, as in ages)'),
     n(6, '마흔', 'forty (native, as in ages)', { level: 2 }),
+    n(31, '마흔하나', 'forty-one (native, as in ages)', { level: 2, note: 'Becomes 마흔한 before a counter: 마흔한 살.' }),
+    n(32, '마흔둘', 'forty-two (native, as in ages)', { level: 2, note: 'Becomes 마흔두 before a counter: 마흔두 살.' }),
+    n(33, '마흔셋', 'forty-three (native, as in ages)', { level: 2, note: 'Becomes 마흔세 before a counter: 마흔세 살.' }),
+    n(34, '마흔넷', 'forty-four (native, as in ages)', { level: 2, note: 'Becomes 마흔네 before a counter: 마흔네 살.' }),
+    n(35, '마흔다섯', 'forty-five (native, as in ages)', { level: 2 }),
+    n(36, '마흔여섯', 'forty-six (native, as in ages)', { level: 2 }),
+    n(37, '마흔일곱', 'forty-seven (native, as in ages)', { level: 2 }),
+    n(38, '마흔여덟', 'forty-eight (native, as in ages)', { level: 2 }),
+    n(39, '마흔아홉', 'forty-nine (native, as in ages)', { level: 2 }),
     n(7, '쉰', 'fifty (native, as in ages)', { level: 2 }),
     n(8, '예순', 'sixty (native, as in ages)', { level: 2 }),
   ],

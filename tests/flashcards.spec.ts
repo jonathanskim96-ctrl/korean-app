@@ -17,23 +17,28 @@ const deck = async (page: Page, name: string) => {
   await expect(h1(page, name)).toBeFocused();
 };
 const face = (page: Page) => page.locator('.flash');
-/** The side that asks is a button. Waiting for it skips the answer still on screen while it saves. */
-const front = (page: Page) => page.locator('button.flash');
+/** The side that asks. Waiting for it skips the answer still on screen while it saves. */
+const front = (page: Page) => page.locator('.flash.asks');
+const english = (page: Page) => page.getByLabel('Type it in English');
+const hangul = (page: Page) => page.getByLabel('Type it in Korean');
 const marks = async (page: Page) =>
   ((await rows(page, 'settings')).find((r) => r.key === 'flashcards')?.value ?? {}) as Record<string, { got: boolean; at: number }>;
 const snapshot = async (page: Page) => Object.fromEntries(await Promise.all(
   ['cards', 'reviews', 'lessons', 'talks', 'progress', 'rewards', 'checkState', 'fixes', 'asks', 'items', 'settings']
     .map(async (s) => [s, await rows(page, s)] as const)));
 
-/** Flip the card and say "Got it". Returns the Korean it was. */
+/** Answer the card rightly, with "(test)" left out. Returns the Korean it was. */
 async function got(page: Page): Promise<string> {
-  await btn(page, 'Show answer').click();
-  const ko = await face(page).locator('.ko').first().innerText();
-  await btn(page, 'Got it').click();
+  const ko = await front(page).innerText();
+  await english(page).fill(COLORS[ko]!.replace(' (test)', ''));
+  await btn(page, 'Check').click();
+  await expect(face(page)).toContainText('Right');
+  await expect(btn(page, 'Count mine as right')).toHaveCount(0);
+  await btn(page, 'Next').click();
   return ko;
 }
 
-test('a round each way, with Again, saves only the first answer and touches nothing else', async ({ page }) => {
+test('a round typed each way, with a miss, saves only the first answer and touches nothing else', async ({ page }) => {
   await voice(page, false);
   await open(page);
   await screen(page, 'flash-decks');
@@ -46,22 +51,28 @@ test('a round each way, with Again, saves only the first answer and touches noth
   await screen(page, 'flash-setup');
   await btn(page, 'Start').click();
 
-  // The front: Korean only, with the focus on it. Tapping the card flips it.
-  await expect(face(page)).toBeFocused();
-  const first = await face(page).innerText();
+  // The front: Korean only, with the focus where the answer goes. Nothing happens until something is typed.
+  await expect(english(page)).toBeFocused();
+  const first = await front(page).innerText();
   await expect(face(page)).not.toContainText('(test)');
-  await expect(btn(page, 'Got it')).toHaveCount(0);
+  await btn(page, 'Check').click();
+  await expect(english(page)).toBeVisible();
+  await expect(btn(page, 'Next')).toHaveCount(0);
   await screen(page, 'flash-front');
-  await face(page).click();
+  await english(page).fill('something else');
+  await page.keyboard.press('Enter');
   await expect(face(page)).toBeFocused();
+  await expect(face(page)).toContainText('Not quite');
+  await expect(face(page)).toContainText('You typed: something else');
   await expect(face(page)).toContainText(COLORS[first]!);
-  await expect(page.locator('[aria-live]')).toContainText(COLORS[first]!);
+  await expect(page.locator('[aria-live]')).toContainText(`Not quite. ${COLORS[first]!}`);
   await expect(h1(page, 'Test colors')).toBeVisible();
   await screen(page, 'flash-back');
-  await btn(page, 'Again').click();
+  await page.waitForTimeout(350); // Enter goes on only once the answer has been up for a moment
+  await page.keyboard.press('Enter');
 
   // The other two, then the missed one again.
-  await expect(face(page)).toBeFocused();
+  await expect(english(page)).toBeFocused();
   const seen = [await got(page), await got(page)];
   expect([first, ...seen].sort()).toEqual(Object.keys(COLORS).sort());
   expect(await got(page)).toBe(first);
@@ -78,15 +89,19 @@ test('a round each way, with Again, saves only the first answer and touches noth
   await page.getByRole('radio', { name: 'English to Korean' }).check();
   await btn(page, 'Start').click();
   for (let i = 0; i < 3; i++) {
-    const english = await front(page).innerText();
-    expect(Object.values(COLORS)).toContain(english);
-    await front(page).click();
-    const korean = await face(page).locator('.ko').innerText();
-    expect(COLORS[korean]).toBe(english);
-    await btn(page, 'Got it').click();
+    const cue = await front(page).innerText();
+    const korean = Object.keys(COLORS).find((k) => COLORS[k] === cue)!;
+    await expect(hangul(page)).toBeFocused();
+    await hangul(page).fill(korean);
+    await btn(page, 'Check').click();
+    await expect(face(page)).toContainText('Right');
+    await expect(face(page).locator('.ko')).toHaveText(korean);
+    await btn(page, 'Next').click();
   }
   await expect(page.getByText('Round done.')).toBeVisible();
-  expect(Object.keys(await marks(page))).toHaveLength(6);
+  const both = await marks(page);
+  expect(Object.keys(both)).toHaveLength(6);
+  expect(Object.entries(both).filter(([key, m]) => key.endsWith(':ek') && m.got)).toHaveLength(3);
 
   const after = await snapshot(page);
   for (const [store, list] of Object.entries(after)) {
@@ -96,12 +111,35 @@ test('a round each way, with Again, saves only the first answer and touches noth
   expect(Object.keys(await marks(page))).toHaveLength(6);
 });
 
+test('an answer marked wrong can be counted as right, and "I don\'t know" can not', async ({ page }) => {
+  await open(page);
+  await deck(page, 'Test verbs');
+  await btn(page, 'Start').click();
+  await btn(page, "I don't know").click();
+  await expect(face(page)).toContainText('The answer');
+  await expect(face(page)).not.toContainText('You typed');
+  await expect(btn(page, 'Count mine as right')).toHaveCount(0);
+  await btn(page, 'Next').click();
+  // It comes back until it is got, and only the first answer is saved.
+  await english(page).fill('dine');
+  await btn(page, 'Check').click();
+  await btn(page, 'Count mine as right').click();
+  await expect(page.getByText('Round done.')).toBeVisible();
+  expect((await marks(page))['fc-verbs-001:ke']!.got).toBe(false);
+  await btn(page, 'Another round').click();
+  await english(page).fill('dine');
+  await btn(page, 'Check').click();
+  await btn(page, 'Count mine as right').click();
+  await expect(page.getByText('Round done.')).toBeVisible();
+  expect((await marks(page))['fc-verbs-001:ke']!.got).toBe(true);
+});
+
 test('the answer shows the polite form and the note, and Stop leaves the round', async ({ page }) => {
   await open(page);
   await deck(page, 'Test verbs');
   await btn(page, 'Start').click();
   await expect(page.getByText('Polite:')).toHaveCount(0);
-  await btn(page, 'Show answer').click();
+  await btn(page, "I don't know").click();
   await expect(face(page)).toContainText('Polite: 먹어요');
   await expect(face(page).locator('[lang="ko"]')).toHaveText(['먹다', '먹어요']);
   await btn(page, 'Stop').click();
@@ -160,7 +198,7 @@ for (const korean of [true, false]) {
       await page.getByRole('radio', { name: direction }).check();
       await btn(page, 'Start').click();
       await expect(play).toBeVisible({ visible: korean && direction === 'Korean to English' });
-      await btn(page, 'Show answer').click();
+      await btn(page, "I don't know").click();
       await expect(play).toBeVisible({ visible: korean });
       expect(await spoken()).toEqual([]); // nothing plays on its own
       await btn(page, 'Stop').click();

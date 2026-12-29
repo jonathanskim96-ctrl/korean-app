@@ -5,14 +5,15 @@ import type { Deck, FlashWord } from './types';
 
 /** A word ready to show: a new word as it is, or a course word with its Korean and labels from the unit. */
 export type FlashCard = FlashWord;
-export interface ResolvedDeck { id: string; title: string; cards: FlashCard[] }
+export interface ResolvedDeck { id: string; title: string; open?: true; cards: FlashCard[] }
 
 /** A reference to a course word this build (or test) doesn't have is left out. */
 export function resolveDecks(decks: readonly Deck[], units: readonly Unit[]): ResolvedDeck[] {
   const items = new Map<string, UnitItem>(units.flatMap((u) => u.items.map((i) => [i.id, i] as const)));
-  return decks.map(({ id, title, words }) => ({
+  return decks.map(({ id, title, open, words }) => ({
     id,
     title,
+    ...(open ? { open } : {}),
     cards: words.flatMap((word): FlashCard[] => {
       if (!('ref' in word)) return [word];
       const item = items.get(word.ref);

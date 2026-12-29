@@ -14,10 +14,12 @@ In **Settings**, choose **Pause from today**, with a return date if you like. Re
 Tap **Get started** on the home screen. Each lesson aims for about 20 minutes, with one a day. A word counts as learned only once you've spelled it from sound yourself, on a later day than you first met it. Checks show no score. The last stage, themed units, arrives as an update.
 
 ## Listening
-There's no recorded audio yet. The app uses your device's Korean voice, so you need one to pass lessons. On Android, search the phone's Settings for "text-to-speech", and install Korean.
+Most Korean comes with audio, made by a computer voice and checked by speech recognizers, not by a fluent speaker. A few sounds that never came out clearly have none. For those, the app uses your device's Korean voice. On Android, search the phone's Settings for "text-to-speech", and install Korean. A clip is saved on the device the first time it plays, and works offline from then on.
+
+`scripts/make-audio.mjs` makes the audio. Run it again after changing Korean text; the steps are at the top of the file.
 
 ## Flashcards
-**Flashcards** on the home screen is extra word practice, from Korean to English or from English to Korean. A word appears once you've learned its letters. It doesn't count as a lesson, and shows no score. Choose **This sounds off** to hide a word that seems wrong, and bring it back in **Settings** under **Hidden**.
+**Flashcards** on the home screen is extra word practice, from Korean to English or from English to Korean. You type each answer. If the app marks a good answer wrong, choose **Count mine as right**. The native Korean numbers and the days of the week are there from the start. Any other word appears once you've learned its letters. It doesn't count as a lesson, and shows no score. Choose **This sounds off** to hide a word that seems wrong, and bring it back in **Settings** under **Hidden**.
 
 ## Test and build
 Run `npm install` first.

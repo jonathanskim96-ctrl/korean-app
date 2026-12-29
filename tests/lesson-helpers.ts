@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { expect, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { unitPhrases } from '../src/course';
 import { PHRASES } from '../src/data/phrases';
 import { createCard } from '../src/schedule';
@@ -25,20 +25,27 @@ export async function screen(page: Page, name?: string): Promise<void> {
   if (shots && name) await page.screenshot({ path: `${shots}/lesson-${name}.png`, fullPage: true });
 }
 
-/** A Korean voice that only notes what it was asked to say, or no voice at all. */
-export const voice = (page: Page, korean: boolean) => page.addInitScript((has) => {
-  const spoken: string[] = [];
-  const voices = has ? [{ lang: 'ko-KR', localService: true, name: 'test' }] : [];
-  const stops: number[] = []; // how much had been said at each stop
-  Object.defineProperty(window, 'speechSynthesis', {
-    value: {
-      getVoices: () => voices, addEventListener: () => {}, cancel: () => { stops.push(spoken.length); },
-      speak: (u: { text: string }) => { spoken.push(u.text); },
-    },
-  });
-  Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { constructor(public text: string) {} } });
-  Object.assign(window, { spoken, stops });
-}, korean);
+/** As if no audio had been made, so that only the device's voice counts. */
+export const noClips = (page: Page | BrowserContext) => page.route('**/audio/manifest.json', (route) =>
+  route.fulfill({ contentType: 'application/json', body: '{"version":1,"clips":{}}' }));
+
+/** A Korean voice that only notes what it was asked to say, or no voice at all. There are no clips either. */
+export const voice = async (page: Page, korean: boolean) => {
+  await noClips(page);
+  await page.addInitScript((has) => {
+    const spoken: string[] = [];
+    const voices = has ? [{ lang: 'ko-KR', localService: true, name: 'test' }] : [];
+    const stops: number[] = []; // how much had been said at each stop
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        getVoices: () => voices, addEventListener: () => {}, cancel: () => { stops.push(spoken.length); },
+        speak: (u: { text: string }) => { spoken.push(u.text); },
+      },
+    });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { constructor(public text: string) {} } });
+    Object.assign(window, { spoken, stops });
+  }, korean);
+};
 
 export interface Row { [key: string]: any }
 export const rows = (page: Page, store: string) => page.evaluate((name) => new Promise<Row[]>((done) => {

@@ -42,7 +42,7 @@ const POLITE: Record<string, string> = {
 describe('flashcard decks', () => {
   it('has each deck, with its count of course words and new words', () => {
     expect(DECKS.map((d) => [d.id, deck(d.id).filter((c) => c.isRef).length, deck(d.id).filter((c) => !c.isRef).length])).toEqual([
-      ['sino', 14, 8], ['native', 12, 8], ['counters', 0, 24], ['days', 7, 11], ['months', 4, 8], ['time', 7, 16],
+      ['sino', 14, 8], ['native', 12, 39], ['counters', 0, 24], ['weekdays', 7, 0], ['days', 0, 11], ['months', 4, 8], ['time', 7, 16],
       ['family', 4, 21], ['food', 3, 27], ['body', 5, 15], ['places', 9, 17], ['things', 5, 16], ['around', 4, 14],
       ['weather', 6, 6], ['clothes', 5, 13], ['verbs', 25, 25], ['adjectives', 8, 24], ['questions', 7, 5], ['people', 8, 12],
     ]);
@@ -98,12 +98,25 @@ describe('fixed tables', () => {
     ['이십오', 'twenty-five'], ['삼십', 'thirty'], ['오십', 'fifty'], ['백', 'hundred'], ['천', 'thousand'],
     ['만', 'ten thousand'], ['십만', 'one hundred thousand'], ['백만', 'one million'],
   ]));
-  it('native numbers', () => expect(deck('native').map((c) => [c.korean, c.english.split(' (')[0]])).toEqual([
-    ['하나', 'one'], ['둘', 'two'], ['셋', 'three'], ['넷', 'four'], ['다섯', 'five'], ['여섯', 'six'], ['일곱', 'seven'],
-    ['여덟', 'eight'], ['아홉', 'nine'], ['열', 'ten'], ['열하나', 'eleven'], ['열둘', 'twelve'], ['열다섯', 'fifteen'],
-    ['스물', 'twenty'], ['스물하나', 'twenty-one'], ['스물다섯', 'twenty-five'], ['서른', 'thirty'], ['마흔', 'forty'],
-    ['쉰', 'fifty'], ['예순', 'sixty'],
+  it('native numbers, every one from 1 to 49', () => {
+    // Built from the parts, as a second check on the ones typed out in the deck.
+    const ones = [['하나', 'one'], ['둘', 'two'], ['셋', 'three'], ['넷', 'four'], ['다섯', 'five'], ['여섯', 'six'], ['일곱', 'seven'],
+      ['여덟', 'eight'], ['아홉', 'nine']];
+    const teens = ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    const tens = [['스물', 'twenty'], ['서른', 'thirty'], ['마흔', 'forty']];
+    expect(deck('native').map((c) => [c.korean, c.english.split(' (')[0]])).toEqual([
+      ...ones,
+      ['열', 'ten'], ...ones.map(([ko], i) => [`열${ko}`, teens[i]]),
+      ...tens.flatMap(([ten, english]) => [[ten, english], ...ones.map(([ko, en]) => [`${ten}${ko}`, `${english}-${en}`])]),
+      ['쉰', 'fifty'], ['예순', 'sixty'],
+    ]);
+  });
+  it('days of the week', () => expect(deck('weekdays').map((c) => [c.korean, c.english])).toEqual([
+    ['월요일', 'Monday'], ['화요일', 'Tuesday'], ['수요일', 'Wednesday'], ['목요일', 'Thursday'], ['금요일', 'Friday'],
+    ['토요일', 'Saturday'], ['일요일', 'Sunday'],
   ]));
+  it('only the native numbers and the days of the week are open before their letters are taught', () =>
+    expect(DECKS.filter((d) => d.open).map((d) => d.id)).toEqual(['native', 'weekdays']));
   it('months', () => expect(deck('months').map((c) => [c.korean, c.english])).toEqual([
     ['일월', 'January'], ['이월', 'February'], ['삼월', 'March'], ['사월', 'April'], ['오월', 'May'], ['유월', 'June'],
     ['칠월', 'July'], ['팔월', 'August'], ['구월', 'September'], ['시월', 'October'], ['십일월', 'November'], ['십이월', 'December'],

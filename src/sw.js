@@ -5,6 +5,10 @@ const CACHE = `${PREFIX}__VERSION__`;
 const HASHES = new Map(Object.entries(__FILES__).map(([file, hash]) => [new URL(file, SCOPE).href, hash]));
 const FILES = [...HASHES.keys()];
 const PAGE = new URL('index.html', SCOPE).href;
+// Audio clips are too many to download up front, so each is kept the first time it plays. Their names change
+// with their sound, so what is kept never goes stale, and it stays when the app updates.
+const CLIPS = `korean-app-clips|${SCOPE}`;
+const CLIP = new RegExp('/audio/[\\w-]+\\.mp3$');
 const PAGE_TIMEOUT_MS = 3000;
 const PING_TIMEOUT_MS = 4000;
 
@@ -110,6 +114,17 @@ async function page(request) {
   }
 }
 
+// The whole clip is fetched even if the player asks for a part, because only a whole one can be kept.
+async function clip(url) {
+  const cache = await caches.open(CLIPS);
+  const copy = await cache.match(url);
+  if (copy) return copy;
+  const response = await fetch(url);
+  // A full disk mustn't stop the sound.
+  if (response.ok) await cache.put(url, response.clone()).catch(() => {});
+  return response;
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -117,6 +132,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   const path = url.origin + url.pathname;
   if (request.mode === 'navigate' && (path === SCOPE || path === PAGE)) event.respondWith(page(request));
+  else if (path.startsWith(SCOPE) && CLIP.test(path)) event.respondWith(clip(path));
   else if (path !== PAGE && FILES.includes(request.url)) {
     event.respondWith(cached(request.url).then((copy) => copy ?? fetch(request)));
   }

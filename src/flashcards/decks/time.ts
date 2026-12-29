@@ -1,10 +1,10 @@
 import type { Deck } from '../types';
 import { ref, wordsFor } from './make';
 
-const d = wordsFor('days');
-export const days: Deck = {
-  id: 'days',
-  title: 'Days and dates',
+export const weekdays: Deck = {
+  id: 'weekdays',
+  title: 'Days of the week',
+  open: true,
   words: [
     ref('u03-i01'), // 월요일
     ref('u03-i09'), // 화요일
@@ -13,6 +13,14 @@ export const days: Deck = {
     ref('u05-i19'), // 금요일
     ref('u05-i20'), // 토요일
     ref('u03-i13'), // 일요일
+  ],
+};
+
+const d = wordsFor('days');
+export const days: Deck = {
+  id: 'days',
+  title: 'More days and dates',
+  words: [
     d(1, '주말', 'weekend'),
     d(2, '평일', 'weekday', { level: 2 }),
     d(3, '휴일', 'day off, or holiday', { level: 2 }),

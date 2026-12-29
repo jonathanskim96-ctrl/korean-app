@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { expect, test, type Page } from '@playwright/test';
 import { CURRICULUM } from '../src/course2/content';
-import { btn, h1, h2, type Row } from './lesson-helpers';
+import { btn, h1, h2, noClips, type Row } from './lesson-helpers';
 import { newStepCard } from '../src/course2/steps';
 
 // The start screen and Home of the new course, in every state. Made-up progress only, in the test database.
@@ -12,22 +12,25 @@ const REAL = `/?course=new&today=${TODAY}`;
 const shots = process.env.SHOTS;
 
 /** A Korean voice that "says" what it is asked to, or no voice at all. */
-const voice = (page: Page, korean = true) => page.addInitScript((has) => {
-  const spoken: string[] = [];
-  const voices = has ? [{ lang: 'ko-KR', localService: true, name: 'test' }] : [];
-  Object.defineProperty(window, 'speechSynthesis', {
-    value: {
-      getVoices: () => voices, addEventListener: () => {}, cancel: () => {},
-      speak: (u: { text: string; onstart?: () => void; onend?: () => void }) => {
-        spoken.push(u.text);
-        setTimeout(() => u.onstart?.(), 10);
-        setTimeout(() => u.onend?.(), 150);
+const voice = async (page: Page, korean = true) => {
+  await noClips(page);
+  await page.addInitScript((has) => {
+    const spoken: string[] = [];
+    const voices = has ? [{ lang: 'ko-KR', localService: true, name: 'test' }] : [];
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        getVoices: () => voices, addEventListener: () => {}, cancel: () => {},
+        speak: (u: { text: string; onstart?: () => void; onend?: () => void }) => {
+          spoken.push(u.text);
+          setTimeout(() => u.onstart?.(), 10);
+          setTimeout(() => u.onend?.(), 150);
+        },
       },
-    },
-  });
-  Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { constructor(public text: string) {} } });
-  Object.assign(window, { spoken });
-}, korean);
+    });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class { constructor(public text: string) {} } });
+    Object.assign(window, { spoken });
+  }, korean);
+};
 
 const put = (page: Page, stores: Record<string, object[]>) => page.evaluate(([db, data]) =>
   new Promise<void>((done) => {
@@ -404,22 +407,25 @@ test('with no voice, Home says so, and does not offer a lesson that would end at
 });
 
 /** A voice list the test can fill later, as a phone that loads or installs one does. */
-const lateVoice = (page: Page) => page.addInitScript(() => {
-  const voices: object[] = [];
-  const listeners: (() => void)[] = [];
-  Object.defineProperty(window, 'speechSynthesis', {
-    value: {
-      getVoices: () => voices, cancel: () => {}, speak: () => {},
-      addEventListener: (_: string, listener: () => void) => { listeners.push(listener); },
-    },
+const lateVoice = async (page: Page) => {
+  await noClips(page);
+  await page.addInitScript(() => {
+    const voices: object[] = [];
+    const listeners: (() => void)[] = [];
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        getVoices: () => voices, cancel: () => {}, speak: () => {},
+        addEventListener: (_: string, listener: () => void) => { listeners.push(listener); },
+      },
+    });
+    Object.assign(window, {
+      addVoice: (announce: boolean) => {
+        voices.push({ lang: 'ko-KR', localService: true, name: 'late' });
+        if (announce) for (const listener of listeners) listener();
+      },
+    });
   });
-  Object.assign(window, {
-    addVoice: (announce: boolean) => {
-      voices.push({ lang: 'ko-KR', localService: true, name: 'late' });
-      if (announce) for (const listener of listeners) listener();
-    },
-  });
-});
+};
 
 for (const [how, announce] of [['loads late', true], ['is found on coming back', false]] as const) {
   test(`the no-voice note goes when a voice ${how}`, async ({ page }) => {

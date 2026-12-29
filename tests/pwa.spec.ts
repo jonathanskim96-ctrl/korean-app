@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { build, type Plugin } from 'vite';
+import type { Manifest } from '../src/course2/audio/manifest';
 import { createCard } from '../src/schedule';
 
 // The built app, in temporary folders, on its own small servers. All data is made up.
@@ -51,7 +52,7 @@ test.afterAll(async () => { await rm(temp, { recursive: true, force: true }); })
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
-  '.png': 'image/png', '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png', '.mp3': 'audio/mpeg', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
 };
 
 /** Serves one build under a prefix, with HTTP caching like GitHub Pages. */
@@ -239,6 +240,34 @@ for (const prefix of ['/', '/repo-name/']) {
     await site.close();
   });
 }
+
+test('an audio clip is kept once it has played, through an update, and never fetched up front', async ({ page, context }) => {
+  const site = await serve('/');
+  const [text, [clip]] = Object.entries((JSON.parse(readFileSync(join(buildA, 'audio/manifest.json'), 'utf8')) as Manifest).clips)[0]!;
+  expect(text).toMatch(/^[가-힣]/);
+  const path = `/audio/${clip!.file}`;
+  await install(page, site);
+  expect(site.seen.filter((line) => line.endsWith('.mp3'))).toEqual([]);
+
+  const play = () => page.evaluate((src) => new Promise<string>((done) => {
+    const audio = new Audio(src);
+    audio.muted = true;
+    audio.onended = () => done('ended');
+    audio.onerror = () => done('error');
+    audio.play().catch((e: Error) => done(e.message));
+  }), path);
+  expect(await play()).toBe('ended');
+  expect(site.seen).toContain(`GET ${path}`);
+
+  site.dir = buildB;
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.build)).toBe('B');
+  await settled(page);
+  await offline(context, site);
+  await page.reload();
+  expect(await play()).toBe('ended');
+  await site.close();
+});
 
 test('the season summary opens offline in the built app', async ({ page, context }) => {
   const site = await serve('/');

@@ -77,9 +77,10 @@ button.wrong { border: 2px dashed var(--text); opacity: 1; }
 .lesson h1 { margin-bottom: 4px; }
 .lesson h1 + p { margin: 0 0 8px; }
 .lesson .intro { padding: 12px; margin: 8px 0; }
-/* A flashcard, both sides. The front is a button, and the answer is not. */
+/* A flashcard, both sides. The one that asks is short, to leave room for typing. */
 .flash { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   min-height: 180px; text-align: center; }
-button.flash { margin: 12px 0; border-radius: 14px; }
+.flash.asks { min-height: 96px; }
+.flash > .verdict { font-weight: 700; }
 .flash > .ko { font-size: 2rem; }
 .flash p > .ko { font-size: 1.25rem; }
