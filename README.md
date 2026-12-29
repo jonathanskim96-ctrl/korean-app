@@ -14,7 +14,7 @@ In **Settings**, choose **Pause from today**, with a return date if you like. Re
 Tap **Get started** on the home screen. Each lesson aims for about 20 minutes, with one a day. A word counts as learned only once you've spelled it from sound yourself, on a later day than you first met it. Checks show no score. The last stage, themed units, arrives as an update.
 
 ## Listening
-Most Korean comes with audio, made by a computer voice and checked by speech recognizers, not by a fluent speaker. A few sounds that never came out clearly have none. For those, the app uses your device's Korean voice. On Android, search the phone's Settings for "text-to-speech", and install Korean. A clip is saved on the device the first time it plays, and works offline from then on.
+Most Korean comes with audio, made by a computer voice and checked by speech recognizers, not by a fluent speaker. A few sounds, mostly tight ones such as 따, never came out clearly and have none. For those, the app uses your device's Korean voice. On Android, search the phone's Settings for "text-to-speech", and install Korean. A clip is saved on the device the first time it plays, and works offline from then on.
 
 `scripts/make-audio.mjs` makes the audio. Run it again after changing Korean text; the steps are at the top of the file.
 

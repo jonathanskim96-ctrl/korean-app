@@ -113,6 +113,22 @@ test('a deck ahead of the lessons can be typed in Korean, with every letter on t
   await expect(page.getByText('Round done.')).toBeVisible();
 });
 
+test('with no Korean voice, a flashcard plays the app\'s own clip', async ({ page }) => {
+  // The device's voices are emptied by hand, because `voice` would switch the clips off too.
+  await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', {
+    value: { getVoices: () => [], addEventListener: () => {}, cancel: () => {}, resume: () => {}, speak: () => {} },
+  }));
+  await page.goto(ON);
+  await btn(page, 'Flashcards').click();
+  await btn(page, WEEK).click();
+  await btn(page, 'Start').click();
+  const clip = page.waitForResponse((r) => r.url().endsWith('.mp3'));
+  await btn(page, 'Play').click();
+  expect((await clip).ok()).toBe(true);
+  await page.waitForTimeout(1500);
+  await expect(btn(page, 'Play')).toBeVisible(); // it would say "Audio not available"
+});
+
 test('a Fix list note says when its card will appear', async ({ page }) => {
   await start(page);
   await put(page, { asks: [{ at: new Date(), phraseId: 'p001', answer: '안녕', status: 'open' }] });
