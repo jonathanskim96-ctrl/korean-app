@@ -492,10 +492,11 @@ test('flashcards work in airplane mode, and the marks survive a reload', async (
   await btn(page, 'Start').click();
   const done = page.getByText('Round done.');
   for (let i = 0; i < 25 && !await done.isVisible(); i++) {
-    await btn(page, 'Show answer').click();
-    await btn(page, 'Got it').click();
+    await page.getByLabel('Type it in English').fill('something');
+    await btn(page, 'Check').click();
+    await btn(page, 'Count mine as right').click();
     // The next card's front, or the end. The answered card stays while its mark saves.
-    await expect(page.locator('button.flash').or(done)).toBeVisible();
+    await expect(page.locator('.flash.asks').or(done)).toBeVisible();
   }
   await expect(done).toBeVisible();
   const marks = () => page.evaluate(() => new Promise<number>((found) => {
