@@ -7,7 +7,8 @@ import { markKey, pickRound, Round, type Direction } from '../flashcards/round';
 import { FINALS, INITIALS, VOWELS } from '../hangul/jamo';
 import { letterKeyboard } from '../letters/keyboard';
 import {
-  button, el, enterGoesOn, field, korean, koreanInput, onEnter, once, playButton, trySave, withKorean, type Screen,
+  button, el, enterGoesOn, field, korean, koreanInput, MACHINE_VOICE, onEnter, once, playButton, trySave, withKorean,
+  type Screen,
 } from '../ui';
 import { NO_SOUND } from './k/exercise';
 import { HIDDEN } from './reading';
@@ -62,6 +63,7 @@ export const flashcardsScreen: Screen = async (app, root) => {
   function list(all: ResolvedDeck[]): void {
     view('Flashcards', null,
       el('p', { className: 'soft', textContent: "Practice as much as you like. It doesn't count as a lesson." }),
+      el('p', { className: 'soft', textContent: MACHINE_VOICE }),
       ...all.map((d) => button(`${d.title} (${words(d.cards.length)})`, () => setup(d))),
       waiting ? el('p', {
         className: 'notice',

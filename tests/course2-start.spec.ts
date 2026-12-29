@@ -98,6 +98,7 @@ async function open(page: Page, url: string, stores: Record<string, object[]>, k
   await expect(h1(page, 'Korean App')).toBeVisible();
 }
 
+const MACHINE = 'Recorded audio in this app is made by a computer voice (Supertonic), not a person.';
 const main = (page: Page) => page.locator('button.primary');
 
 test('nothing is written until Start, which saves the day once', async ({ page }) => {
@@ -112,6 +113,7 @@ test('nothing is written until Start, which saves the day once', async ({ page }
   await expect(h1(page, 'Start the new course')).toBeFocused();
   await expect(page.getByText('Your old progress is kept, but not shown.')).toBeVisible();
   await expect(page.getByText(/No fluent speaker has checked it/)).toBeVisible();
+  await expect(page.getByText(MACHINE, { exact: true })).toBeVisible(); // before anything is played
   await expect(page.getByText('Before you start, close this app everywhere else on this device.')).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('A Korean voice was found. Play it to make sure you can hear it.');
   await btn(page, 'Play a test word').click();
@@ -126,6 +128,7 @@ test('nothing is written until Start, which saves the day once', async ({ page }
   await btn(page, 'Start the new course').dblclick();
   await expect(main(page)).toHaveText("Start today's lesson");
   await expect(page.locator('p.notice', { hasText: 'The new course has started.' })).toBeVisible();
+  await expect(page.getByText(MACHINE, { exact: true })).toBeVisible();
   expect(await courseRow(page)).toEqual({ started: TODAY });
 });
 

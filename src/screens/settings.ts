@@ -9,7 +9,7 @@ import type { Data } from '../merge';
 import { pendingTalk } from '../newday';
 import { activePause } from '../pause';
 import { SafetyCopyError } from '../backup';
-import { button, el, field, korean, loadItems, once, trySave, withKorean, type Screen } from '../ui';
+import { button, el, field, korean, loadItems, MACHINE_VOICE, once, trySave, withKorean, type Screen } from '../ui';
 import { phoneKeyboard, phoneKeyboardOffered } from './k/exercise';
 import { courseTexts } from './k/texts';
 import { textLabels } from './reading';
@@ -104,6 +104,7 @@ export const settingsScreen: Screen = async (app, root) => {
     field('moment', 'Your usual moment', moment),
     field('skips', 'Skip days a week', skips),
     saveSettings,
+    el('p', { className: 'soft', textContent: MACHINE_VOICE }),
     ...pauseSection(activePause(await db.getPauses(), dayKey(app.now()))),
     ...await keyboardSection(),
     el('h2', { textContent: 'Hidden' }));

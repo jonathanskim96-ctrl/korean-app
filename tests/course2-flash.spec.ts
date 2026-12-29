@@ -43,6 +43,7 @@ async function start(page: Page): Promise<void> {
   await expect(btn(page, 'Flashcards')).toBeVisible();
 }
 
+const MACHINE = 'Recorded audio in this app is made by a computer voice (Supertonic), not a person.';
 const NATIVE = 'Native Korean numbers, 1 to 49 and more (51 words)';
 const WEEK = 'Days of the week (7 words)';
 const decks = (page: Page) => page.getByRole('button', { name: / words?\)$/ });
@@ -53,7 +54,13 @@ test('flashcards wait for their letters, and keep the old marks as they are', as
   // The numbers and the days of the week are there from the start.
   await expect(decks(page)).toHaveText([NATIVE, WEEK]);
   await expect(page.getByText('More words appear as you learn their letters.')).toBeVisible();
+  await expect(page.getByText(MACHINE, { exact: true })).toBeVisible();
   await screen(page, 'course-flash-none');
+  await btn(page, 'Home').click();
+  await btn(page, 'Settings').click();
+  await expect(page.getByText(MACHINE, { exact: true })).toBeVisible();
+  await btn(page, 'Home').click();
+  await btn(page, 'Flashcards').click();
 
   const old = { got: false, at: 1 };
   await put(page, { ...taught, settings: [{ key: 'flashcards', value: { 'fc-family-016:ke': old } }] });

@@ -1,6 +1,6 @@
 import { dayKey } from '../../dates';
 import { askForWorker, CLOSE_OTHERS, otherWindows, REOPEN, waitForOthers } from '../../tabs';
-import { button, el, korean, once, trySave, type App } from '../../ui';
+import { button, el, korean, MACHINE_VOICE, once, trySave, type App } from '../../ui';
 
 /** What the new course is, and the one button that starts it. Nothing is written until that button. */
 
@@ -141,6 +141,7 @@ export async function kStartScreen(app: App, root: HTMLElement): Promise<void> {
     el('p', { textContent: 'Your old progress is kept, but not shown.' }),
     el('p', { className: 'notice', textContent: 'All the Korean is AI-written. No fluent speaker has checked it, '
       + "or the voice you'll hear." }),
+    el('p', { className: 'soft', textContent: MACHINE_VOICE }),
     voiceTest(app),
     el('p', { textContent: 'Before you start, close this app everywhere else on this device.' }),
     blocked, start, anyway, home);

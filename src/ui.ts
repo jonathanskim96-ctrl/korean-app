@@ -219,3 +219,6 @@ export async function loadItems({ db, units, course }: Pick<App, 'db' | 'units'>
     record: (id: string): ItemRecord => records.get(id) ?? { id },
   };
 }
+
+/** The voice models' license asks that what they make is plainly labeled as machine made. */
+export const MACHINE_VOICE = 'Recorded audio in this app is made by a computer voice (Supertonic), not a person.';

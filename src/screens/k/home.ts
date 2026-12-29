@@ -5,7 +5,7 @@ import { allResults, clearedLessons } from '../../course2/position';
 import type { Curriculum, KRow } from '../../course2/types';
 import { addDays, dayKey } from '../../dates';
 import { activePause } from '../../pause';
-import { button, el, loadItems, once, tappable, trySave, withKorean, type App } from '../../ui';
+import { button, el, loadItems, MACHINE_VOICE, once, tappable, trySave, withKorean, type App } from '../../ui';
 import type { Voice } from '../../voice';
 import { linesUsed, weekView, type DayStatus } from '../../week';
 import { courseLines } from '../line';
@@ -295,6 +295,8 @@ export async function kHomeScreen(app: App, root: HTMLElement): Promise<void> {
       })),
       el('p', { textContent: `Skip days left: ${week.skipsLeft}` }));
     if (talks.length) root.append(el('p', { textContent: `Lines you used with her this week: ${linesUsed(talks, now)}` }));
+    // Before the course starts, its start screen says it.
+    root.append(el('p', { className: 'soft', textContent: MACHINE_VOICE }));
   }
 
   // Signed out, the notice above says so instead.
